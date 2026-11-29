@@ -1,0 +1,31 @@
+output_dir: results/extra_credit
+
+bev:
+  x_min_m: -8.0
+  x_max_m: 8.0
+  z_min_m: 1.5
+  z_max_m: 30.0
+  pixels_per_meter: 20
+  grid_step_x_m: 2.0
+  grid_step_z_m: 5.0
+  sample_count: 6
+
+tracking:
+  video_path: assets/cone_sequence.mp4
+  tracker_config: bytetrack.yaml
+  target_frames: 75
+  fps: 10
+  lk_max_corners: 12
+  lk_quality_level: 0.05
+  lk_min_distance: 4
+  roadwork_traj_images_url: https://huggingface.co/datasets/anuragxel/roadwork-dataset/resolve/main/traj_images.zip
+  roadwork_traj_ann_url: https://huggingface.co/datasets/anuragxel/roadwork-dataset/resolve/main/traj_annotations.zip
+
+epipolar:
+  focal_length_px: 763.0
+  baselines_m:
+    compact_stereo: 0.12
+    kitti_stereo: 0.54
+  disparity_sigma_px: 0.5
+  depths_m: [2.0, 5.0, 10.0, 20.0, 30.0]
+  doc_path: docs/epipolar_geometry.md

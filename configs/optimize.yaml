@@ -1,0 +1,29 @@
+benchmark:
+  imgsz: 640
+  batch: 1
+  warmup_runs: 50
+  timed_runs: 300
+  val_conf: 0.001
+  val_iou: 0.70
+  max_allowed_map_drop: 0.02
+  output_dir: results/benchmark
+  models_dir: results/benchmark/models
+  before_after_dir: results/benchmark/before_after
+  before_after_sample_count: 6
+
+quantization:
+  calibration_images: 300
+  onnx_opset: 17
+  onnx_exclude_tail_patterns:
+    - "/model.23/"
+    - "dfl"
+  openvino_subset_size: 300
+
+pruning:
+  pruning_ratio: 0.20
+  round_to: 8
+  recovery_epochs: 10
+  recovery_lr0: 0.001
+  recovery_lrf: 0.05
+  recovery_batch: 8
+  recovery_patience: 5

@@ -1,0 +1,79 @@
+dataset:
+  seed: 42
+  classes:
+    0: cone
+    1: barrier
+    2: stop_sign
+  display_names:
+    cone: Cone
+    barrier: Barrier
+    stop_sign: Stop Sign
+
+paths:
+  raw_dir: data/raw
+  processed_dir: data/processed/yolo_dataset
+  data_yaml: data/processed/yolo_dataset/data.yaml
+  manifest_json: data/processed/manifest.json
+  label_check_dir: results/label_check
+  bdd100k_audit_json: results/label_check/bdd100k_schema_audit.json
+  sample_asset_image: assets/sample_road.jpg
+
+sources:
+  bdd100k:
+    samples_json_url: https://huggingface.co/datasets/dgural/bdd100k/resolve/main/samples.json
+    image_base_url: https://huggingface.co/datasets/dgural/bdd100k/resolve/main/data
+    samples_json_local: data/raw/bdd100k/samples.json
+    images_dir: data/raw/bdd100k/images
+    hard_negative_count: 250
+    exclude_categories:
+      - traffic sign
+
+  roadwork:
+    annotations_url: https://huggingface.co/datasets/anuragxel/roadwork-dataset/resolve/main/annotations.zip
+    images_url: https://huggingface.co/datasets/anuragxel/roadwork-dataset/resolve/main/images.zip
+    annotations_zip_local: data/raw/roadwork/annotations.zip
+    annotations_dir: data/raw/roadwork/annotations
+    images_dir: data/raw/roadwork/images
+    split_files:
+      - instances_train_gps_split.json
+      - instances_val_gps_split.json
+    cone_category: Cone
+    barrier_category: Barrier
+    fallback_barrier_category: Barricade
+    min_barrier_total_before_fallback: 750
+    max_cone_only_images: 1400
+    max_total_images: 2200
+    download_workers: 4
+
+  coco:
+    annotations_url: http://images.cocodataset.org/annotations/annotations_trainval2017.zip
+    annotations_zip_local: data/raw/coco/annotations_trainval2017.zip
+    annotations_dir: data/raw/coco/annotations
+    images_dir: data/raw/coco/images
+    category_name: stop sign
+    splits:
+      - name: train2017
+        json_file: instances_train2017.json
+        image_base_url: http://images.cocodataset.org/train2017
+      - name: val2017
+        json_file: instances_val2017.json
+        image_base_url: http://images.cocodataset.org/val2017
+    max_images: 1300
+    download_workers: 8
+
+filtering:
+  min_box_width_px: 12.0
+  min_box_height_px: 12.0
+  min_box_area_px2: 144.0
+  dhash_hamming_threshold: 4
+
+split:
+  train_ratio: 0.80
+  val_ratio: 0.10
+  test_ratio: 0.10
+  min_train_instances_per_class: 500
+
+verification:
+  overlays_per_class: 25
+  grid_cols: 5
+  grid_rows: 5
