@@ -191,10 +191,25 @@ def _prepare_roadwork(cfg: dict[str, Any]) -> tuple[list[SampleRecord], dict[str
             cone_only_imgs.append((fname, im, boxes))
 
     rng = random.Random(int(cfg["dataset"]["seed"]))
-    rng.shuffle(cone_only_imgs)
+    # Prioritize already-cached ROADWork images first, then deterministic shuffle
+    barrier_imgs.sort(key=lambda x: (not (img_dir / Path(x[0]).name).exists(), x[0]))
+    cone_only_imgs.sort(key=lambda x: (not (img_dir / Path(x[0]).name).exists(), x[0]))
+    cached_bar = [x for x in barrier_imgs if (img_dir / Path(x[0]).name).exists()]
+    uncached_bar = [x for x in barrier_imgs if not (img_dir / Path(x[0]).name).exists()]
+    rng.shuffle(uncached_bar)
+    barrier_imgs = cached_bar + uncached_bar
+
+    cached_cone = [x for x in cone_only_imgs if (img_dir / Path(x[0]).name).exists()]
+    uncached_cone = [x for x in cone_only_imgs if not (img_dir / Path(x[0]).name).exists()]
+    rng.shuffle(uncached_cone)
+    cone_only_imgs = cached_cone + uncached_cone
+
+    max_barrier = int(rw_cfg.get("max_barrier_images", len(barrier_imgs)))
     max_cone_only = int(rw_cfg["max_cone_only_images"])
     max_total = int(rw_cfg["max_total_images"])
-    selected = list(barrier_imgs) + cone_only_imgs[: max(0, min(max_cone_only, max_total - len(barrier_imgs)))]
+    kept_bar = barrier_imgs[:max_barrier]
+    kept_cone = cone_only_imgs[: max(0, min(max_cone_only, max_total - len(kept_bar)))]
+    selected = kept_bar + kept_cone
 
     # Map basename -> internal zip path inside remote images.zip
     with RemoteZip(rw_cfg["images_url"]) as rz:
@@ -214,32 +229,40 @@ def _prepare_roadwork(cfg: dict[str, Any]) -> tuple[list[SampleRecord], dict[str
         if zpath:
             to_fetch.append((fname, zpath, dst))
 
-    def _fetch_batch(batch: list[tuple[str, str, Path]]) -> int:
-        downloaded = 0
-        with RemoteZip(rw_cfg["images_url"]) as rz:
-            for _fname, zpath, dst in batch:
-                for attempt in range(3):
-                    try:
-                        data = rz.read(zpath)
-                        tmp = dst.with_suffix(dst.suffix + ".tmp")
-                        tmp.write_bytes(data)
-                        tmp.replace(dst)
-                        downloaded += 1
-                        break
-                    except Exception:
-                        if attempt + 1 < 3:
-                            time.sleep(1.5 * (attempt + 1))
-        return downloaded
-
     if to_fetch:
-        n_workers = max(1, int(rw_cfg.get("download_workers", 4)))
+        import threading
+
+        n_workers = max(1, int(rw_cfg.get("download_workers", 12)))
         chunk_size = max(1, (len(to_fetch) + n_workers - 1) // n_workers)
         batches = [to_fetch[i : i + chunk_size] for i in range(0, len(to_fetch), chunk_size)]
+        lock = threading.Lock()
+        pbar = tqdm(total=len(to_fetch), desc="ROADWork images")
+
+        def _fetch_batch_pbar(batch: list[tuple[str, str, Path]]) -> int:
+            downloaded = 0
+            with RemoteZip(rw_cfg["images_url"]) as rz:
+                for _fname, zpath, dst in batch:
+                    for attempt in range(3):
+                        try:
+                            data = rz.read(zpath)
+                            tmp = dst.with_suffix(dst.suffix + ".tmp")
+                            tmp.write_bytes(data)
+                            tmp.replace(dst)
+                            downloaded += 1
+                            break
+                        except Exception:
+                            if attempt + 1 < 3:
+                                time.sleep(1.5 * (attempt + 1))
+                    with lock:
+                        pbar.update(1)
+            return downloaded
+
         print(f"Downloading {len(to_fetch)} ROADWork images via RemoteZip ({len(batches)} workers)...")
         with ThreadPoolExecutor(max_workers=n_workers) as pool:
-            futs = [pool.submit(_fetch_batch, b) for b in batches]
-            for fut in tqdm(as_completed(futs), total=len(futs), desc="ROADWork batches"):
+            futs = [pool.submit(_fetch_batch_pbar, b) for b in batches]
+            for fut in as_completed(futs):
                 fut.result()
+        pbar.close()
 
     records: list[SampleRecord] = []
     for fname, im, boxes in selected:

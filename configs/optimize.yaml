@@ -22,8 +22,8 @@ quantization:
 pruning:
   pruning_ratio: 0.20
   round_to: 8
-  recovery_epochs: 10
+  recovery_epochs: 6
   recovery_lr0: 0.001
   recovery_lrf: 0.05
-  recovery_batch: 8
-  recovery_patience: 5
+  recovery_batch: 16
+  recovery_patience: 4

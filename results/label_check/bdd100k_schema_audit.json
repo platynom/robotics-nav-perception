@@ -1,0 +1,41 @@
+{
+  "source": "https://huggingface.co/datasets/dgural/bdd100k/resolve/main/samples.json",
+  "total_samples": 10000,
+  "unique_classes": [
+    "bicycle",
+    "bus",
+    "car",
+    "motorcycle",
+    "other person",
+    "other vehicle",
+    "pedestrian",
+    "rider",
+    "traffic light",
+    "traffic sign",
+    "trailer",
+    "train",
+    "truck"
+  ],
+  "class_instance_counts": {
+    "bicycle": 1039,
+    "bus": 1660,
+    "car": 102837,
+    "motorcycle": 460,
+    "other person": 1,
+    "other vehicle": 85,
+    "pedestrian": 13425,
+    "rider": 658,
+    "traffic light": 26884,
+    "traffic sign": 34724,
+    "trailer": 2,
+    "train": 15,
+    "truck": 4243
+  },
+  "target_class_counts": {
+    "cone": 0,
+    "barrier": 0,
+    "stop_sign": 0
+  },
+  "images_without_traffic_sign": 1789,
+  "finding": "Confirmed 0 occurrences of cone, barrier, or stop_sign in BDD100K. BDD100K collapses all regulatory signs into generic 'traffic sign' and has no work-zone cone/barrier categories."
+}

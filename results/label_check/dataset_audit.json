@@ -1,0 +1,56 @@
+{
+  "splits": {
+    "train": {
+      "total_images": 2440,
+      "labeled_images": 2232,
+      "hard_negative_images": 208,
+      "label_files": 2232,
+      "instances": {
+        "cone": 2996,
+        "barrier": 971,
+        "stop_sign": 1403
+      }
+    },
+    "val": {
+      "total_images": 305,
+      "labeled_images": 279,
+      "hard_negative_images": 26,
+      "label_files": 279,
+      "instances": {
+        "cone": 378,
+        "barrier": 156,
+        "stop_sign": 176
+      }
+    },
+    "test": {
+      "total_images": 305,
+      "labeled_images": 279,
+      "hard_negative_images": 26,
+      "label_files": 279,
+      "instances": {
+        "cone": 341,
+        "barrier": 194,
+        "stop_sign": 164
+      }
+    }
+  },
+  "errors": [],
+  "empty_label_files": [],
+  "corrupt_label_files": [],
+  "corrupt_images": [],
+  "orphan_labels": [],
+  "overlays": {
+    "cone": {
+      "count": 25,
+      "grid_path": "C:\\Users\\Admin\\.gemini\\antigravity\\scratch\\robotics-nav-perception\\results\\label_check\\grid_cone.png"
+    },
+    "barrier": {
+      "count": 25,
+      "grid_path": "C:\\Users\\Admin\\.gemini\\antigravity\\scratch\\robotics-nav-perception\\results\\label_check\\grid_barrier.png"
+    },
+    "stop_sign": {
+      "count": 25,
+      "grid_path": "C:\\Users\\Admin\\.gemini\\antigravity\\scratch\\robotics-nav-perception\\results\\label_check\\grid_stop_sign.png"
+    }
+  }
+}
