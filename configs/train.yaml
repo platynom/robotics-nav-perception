@@ -1,8 +1,11 @@
 seed: 42
 deterministic: true
 device: "cpu"
+cpu_threads: 6
 workers: 0
+cache: "ram"
 amp: false
+train_imgsz: 512
 imgsz: 640
 
 paths:
@@ -18,7 +21,7 @@ models:
     batch: 16
     stage1:
       freeze_layers: 10
-      epochs: 6
+      epochs: 4
       lr0: 0.005
       lrf: 0.10
       warmup_epochs: 1.0
@@ -26,14 +29,25 @@ models:
       cos_lr: true
     stage2:
       freeze_layers: 0
-      epochs: 16
-      patience: 6
+      epochs: 8
+      patience: 4
       lr0: 0.001
       lrf: 0.01
       warmup_epochs: 1.0
       optimizer: AdamW
       cos_lr: true
-      close_mosaic: 4
+      close_mosaic: 2
+    stage3_balanced:
+      enabled: true
+      barrier_repeat_factor: 2
+      epochs: 6
+      patience: 4
+      lr0: 0.0007
+      lrf: 0.05
+      warmup_epochs: 0.5
+      optimizer: AdamW
+      cos_lr: true
+      close_mosaic: 3
 
   secondary:
     enabled: false
@@ -58,6 +72,17 @@ models:
       optimizer: AdamW
       cos_lr: true
       close_mosaic: 2
+    stage3_balanced:
+      enabled: true
+      barrier_repeat_factor: 2
+      epochs: 6
+      patience: 4
+      lr0: 0.0007
+      lrf: 0.05
+      warmup_epochs: 0.5
+      optimizer: AdamW
+      cos_lr: true
+      close_mosaic: 3
 
 augmentation:
   flipud: 0.0

@@ -1,0 +1,21 @@
+{
+  "map50": 0.5882,
+  "map50_95": 0.3818,
+  "precision": 0.6707,
+  "recall": 0.5615,
+  "per_class": {
+    "cone": {
+      "map50": 0.5975,
+      "map50_95": 0.3251
+    },
+    "barrier": {
+      "map50": 0.2856,
+      "map50_95": 0.142
+    },
+    "stop_sign": {
+      "map50": 0.8815,
+      "map50_95": 0.6784
+    }
+  },
+  "best_weights": "C:\\Users\\Admin\\.gemini\\antigravity\\scratch\\robotics-nav-perception\\results\\train\\yolo11n\\stage2\\weights\\best.pt"
+}

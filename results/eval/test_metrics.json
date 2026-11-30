@@ -1,0 +1,43 @@
+{
+  "yolo11n": {
+    "map50": 0.6328,
+    "map50_95": 0.4216,
+    "precision": 0.6695,
+    "recall": 0.6112,
+    "per_class": {
+      "cone": {
+        "map50": 0.6335,
+        "map50_95": 0.3474
+      },
+      "barrier": {
+        "map50": 0.3418,
+        "map50_95": 0.1759
+      },
+      "stop_sign": {
+        "map50": 0.9232,
+        "map50_95": 0.7415
+      }
+    }
+  },
+  "failure_analysis": {
+    "total_fp": 176,
+    "total_fn": 280,
+    "confusion_pairs": {
+      "barrier->cone": 2
+    },
+    "saved_images": [
+      "fail_00_rw_columbus_14d98d8b366d418c92c11c2a0fa33911_000003_00150.jpg",
+      "fail_01_rw_pittsburgh_ba29ad7e6db8487aaa623c38569c163f_000001_14880.jpg",
+      "fail_02_rw_san_antonio_43beaf3d39a249d5a2e65f0b2c016b7c_000001_05250.jpg",
+      "fail_03_rw_chicago_69ca1fd5ab5548fc8f0db32ab01a63f8_000001_07230.jpg",
+      "fail_04_rw_houston_72bd145a61e04b9c8d774dafe2c39f2f_000001_08040.jpg",
+      "fail_05_rw_washington_dc_377500fa23204e30a75bc64da56ea27c_000000_14310.jpg",
+      "fail_06_rw_columbus_ac5aa017fffd46a58c2df7ae14c3bd27_000002_12000.jpg",
+      "fail_07_rw_columbus_b3a57daf3ba7406baeabd4ba18dc2933_000001_03900.jpg",
+      "fail_08_rw_philadelphia_1b840ba13539483cac9db9f30a6047f6_000002_13590.jpg",
+      "fail_09_rw_san_francisco_20c4fb2c1950438ca3be0130fc23a6f8_000001_06450.jpg",
+      "fail_10_rw_washington_dc_04f054ab9f5245ccbdd8fc8d22532dd1_000003_21990.jpg",
+      "fail_11_rw_charlotte_844901b283d64e69bbcc4fe6ce59449b_000002_14790.jpg"
+    ]
+  }
+}

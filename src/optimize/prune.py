@@ -72,18 +72,23 @@ def prune_and_finetune(
         _ = model(example_inputs)
     pruned_macs, pruned_params = tp.utils.count_ops_and_params(model, example_inputs)
 
+    if str(train_cfg["device"]).lower() == "cpu" and train_cfg.get("cpu_threads"):
+        torch.set_num_threads(int(train_cfg["cpu_threads"]))
+
     # Fine-tune the exact pruned architecture via custom DetectionTrainer
     aug = train_cfg["augmentation"]
+    recovery_imgsz = int(prune_cfg.get("recovery_imgsz", imgsz))
     recovery_dir = models_dir / "pruned_recovery"
     overrides = {
         "model": str(weights_path),
         "data": str(data_yaml),
         "epochs": int(prune_cfg["recovery_epochs"]),
         "patience": int(prune_cfg["recovery_patience"]),
-        "imgsz": imgsz,
+        "imgsz": recovery_imgsz,
         "batch": int(prune_cfg["recovery_batch"]),
         "device": str(train_cfg["device"]),
         "workers": int(train_cfg["workers"]),
+        "cache": train_cfg.get("cache", False),
         "amp": False,
         "lr0": float(prune_cfg["recovery_lr0"]),
         "lrf": float(prune_cfg["recovery_lrf"]),

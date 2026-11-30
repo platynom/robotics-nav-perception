@@ -293,6 +293,8 @@ def run_benchmarks(
     primary_pt = resolve_repo_path(train_cfg["paths"]["primary_weights_export"])
     secondary_pt = resolve_repo_path(train_cfg["paths"]["secondary_weights_export"])
     cuda_ok = torch.cuda.is_available()
+    if not cuda_ok and train_cfg.get("cpu_threads"):
+        torch.set_num_threads(int(train_cfg["cpu_threads"]))
 
     # 1. Export & Quantize & Prune
     onnx_fp32 = export_onnx_fp32(
@@ -437,6 +439,18 @@ def run_benchmarks(
         cpu_s = _time_pytorch(secondary_pt, "cpu", False, imgsz, warmup, runs)
         gpu_s = _time_pytorch(secondary_pt, "cuda:0", False, imgsz, warmup, runs) if cuda_ok else None
         add_row("YOLO11s PyTorch FP32", secondary_pt, m_95, m_50, cpu_s, gpu_s, notes="Larger backbone")
+    else:
+        sec_ref_weights = Path(train_cfg["models"]["secondary"]["pretrained_weights"])
+        cpu_s = _time_pytorch(sec_ref_weights, "cpu", False, imgsz, warmup, runs)
+        add_row(
+            "YOLO11s PyTorch FP32 (Speed/Size Ref)",
+            sec_ref_weights,
+            None,
+            None,
+            cpu_s,
+            None,
+            notes="Backbone speed/size ref; not fine-tuned due to CPU budget",
+        )
 
     # Variant I: TensorRT FP16/INT8 (if available)
     if trt_meta.get("available"):

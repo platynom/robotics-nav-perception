@@ -22,7 +22,8 @@ quantization:
 pruning:
   pruning_ratio: 0.20
   round_to: 8
-  recovery_epochs: 6
+  recovery_epochs: 4
+  recovery_imgsz: 512
   recovery_lr0: 0.001
   recovery_lrf: 0.05
   recovery_batch: 16
