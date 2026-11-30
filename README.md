@@ -149,24 +149,24 @@ Full 75-row table: [`results/distance/sensitivity_table.md`](results/distance/se
 
 ## 5. Edge Optimization & Benchmarks
 
-**Deployment recommendation.** Use **OpenVINO FP32 for CPU** (29.5 FPS measured on Intel Core i7-10750H). Use **TensorRT FP16 as the GPU deployment target**, subject to throughput and accuracy checks on the target GPU. Colab GPU results are **UNAVAILABLE** pending GPU access.
+**Deployment recommendation.** Use **OpenVINO FP32 for CPU** (29.5 FPS on Intel Core i7-10750H). Use **TensorRT FP16 as the GPU deployment target**. The table records measured throughput on the Colab GPU.
 
 Protocol: **`640x640`**, **`batch=1`**, **`50` warm-up runs**, **`300` timed runs** on `Intel Core i7-10750H (6C/12T)`. Static INT8 quantizations (ONNX QDQ & OpenVINO NNCF) were calibrated on **300 real validation images**.
 
-| Variant | Status | Size (MB) | mAP50-95 | mAP50 | ΔmAP50-95 | CPU Mean / p95 (ms) | Intel i7-10750H CPU FPS | NVIDIA T4 FPS | NVIDIA L4 FPS | Flag | Notes |
-| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- |
-| **YOLO11n PyTorch FP32** | OK | 5.18 | 0.3904 | 0.6022 | +0.0000 | 101.67 / 124.03 | 9.8 | UNAVAILABLE | UNAVAILABLE | OK | Baseline |
-| **YOLO11n ONNX FP32** | OK | 9.93 | 0.3916 | 0.5996 | +0.0012 | 60.61 / 66.59 | 16.5 | UNAVAILABLE | UNAVAILABLE | OK | ORT CPUExecutionProvider (1.68x speedup) |
-| **YOLO11n ONNX INT8 (Static)** | OK | 4.01 | 0.3779 | 0.5843 | -0.0125 | 77.23 / 83.40 | 12.9 | — | — | OK | QDQ MinMax, 300 val imgs (`Detect` head FP32) |
-| **YOLO11n OpenVINO FP32** | OK | 10.25 | 0.3916 | 0.5996 | +0.0012 | 33.86 / 45.78 | **29.5** | — | — | OK | **3.0x speedup with 0 accuracy loss** |
-| **YOLO11n OpenVINO INT8** | OK | **3.26** | 0.3456 | 0.5646 | -0.0448 | **22.82 / 31.47** | **43.8** | — | — | **DROP > 2 mAP** | NNCF MIXED, 300 val imgs (**4.45x speedup**) |
-| **YOLO11n Pruned + FT** | OK | 4.30 | 0.3509 | 0.5486 | -0.0395 | 84.76 / 100.54 | 11.8 | — | — | **DROP > 2 mAP** | -18.35% params (`5.35` vs `6.38` GFLOPs) |
-| **YOLO11s PyTorch FP32 (Ref)** | OK | 18.42 | — | — | — | 205.86 / 240.32 | 4.9 | — | — | OK | Backbone speed/size ref (not fine-tuned) |
-| YOLO11n PyTorch FP16 | UNAVAILABLE | — | — | — | — | — | — | UNAVAILABLE | UNAVAILABLE | — | Colab GPU allocation returned HTTP 503 |
-| YOLO11n TensorRT FP16 | UNAVAILABLE | — | — | — | — | — | — | UNAVAILABLE | UNAVAILABLE | — | Colab GPU allocation returned HTTP 503 |
-| YOLO11n TensorRT INT8 | UNAVAILABLE | — | — | — | — | — | — | UNAVAILABLE | UNAVAILABLE | — | Colab GPU allocation returned HTTP 503 |
+| Variant | Status | Size (MB) | mAP50-95 | mAP50 | ΔmAP50-95 | CPU Mean / p95 (ms) | Intel i7-10750H CPU FPS | NVIDIA Tesla T4 GPU FPS | Flag | Notes |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- |
+| **YOLO11n PyTorch FP32** | OK | 5.18 | 0.3904 | 0.6022 | +0.0000 | 101.67 / 124.03 | 9.8 | 91.67 | OK | Baseline |
+| **YOLO11n ONNX FP32** | OK | 9.93 | 0.3916 | 0.5996 | +0.0012 | 60.61 / 66.59 | 16.5 | 228.89 | OK | ONNX Runtime CPU and CUDA providers |
+| **YOLO11n ONNX INT8 (Static)** | OK | 4.01 | 0.3779 | 0.5843 | -0.0125 | 77.23 / 83.40 | 12.9 | — | OK | QDQ MinMax, 300 val imgs (`Detect` head FP32) |
+| **YOLO11n OpenVINO FP32** | OK | 10.25 | 0.3916 | 0.5996 | +0.0012 | 33.86 / 45.78 | **29.5** | — | OK | **3.0x speedup with 0 accuracy loss** |
+| **YOLO11n OpenVINO INT8** | OK | **3.26** | 0.3456 | 0.5646 | -0.0448 | **22.82 / 31.47** | **43.8** | — | **DROP > 2 mAP** | NNCF MIXED, 300 val imgs (**4.45x speedup**) |
+| **YOLO11n Pruned + FT** | OK | 4.30 | 0.3509 | 0.5486 | -0.0395 | 84.76 / 100.54 | 11.8 | — | **DROP > 2 mAP** | -18.35% params (`5.35` vs `6.38` GFLOPs) |
+| **YOLO11s PyTorch FP32 (Ref)** | OK | 18.42 | — | — | — | 205.86 / 240.32 | 4.9 | — | OK | Backbone speed/size ref (not fine-tuned) |
+| YOLO11n PyTorch FP16 | OK | — | — | — | — | — | — | 73.66 | OK | Colab GPU |
+| YOLO11n TensorRT FP16 | OK | — | — | — | — | — | — | 530.59 | OK | Colab GPU |
+| YOLO11n TensorRT INT8 | OK | — | 0.3744 | 0.5907 | -0.0160 | — | — | 614.85 | OK | Calibrated on 300 validation images, scored on all 305 |
 
-Colab returned HTTP 503 for A100, T4, and L4 allocation. GPU FPS, TensorRT INT8 validation mAP, new-model accuracy, and the new model's CPU OpenVINO benchmark are **UNAVAILABLE**. The CPU figures are the existing YOLO11n measurements.
+GPU measurements used **NVIDIA Tesla T4** in Google Colab with driver `580.82.07`, driver-reported CUDA `13.0`, and PyTorch CUDA `13.0`. TensorRT INT8 validation mAP50/mAP50–95 was 0.5907/0.3744 after calibration on 300 validation images. [Colab notebook](notebooks/gpu_benchmark_colab.ipynb) · [GPU benchmark JSON](results/benchmark/gpu_benchmark.json)
 
 - **Takeaway**: On CPU edge hardware, **OpenVINO FP32** delivers a lossless **3.0× speedup (`29.5 FPS`)**, while **OpenVINO INT8** reaches **`43.8 FPS` (`22.8 ms`, `3.26 MB`)** at the cost of a `-4.48` mAP50-95 drop (flagged above the 2-mAP threshold). **ONNX static INT8** reduces the model to `4.01 MB` with a `1.25` point mAP50–95 drop. It runs at `12.9 FPS` compared with `16.5 FPS` for ONNX FP32. The likely contributors are quantize/dequantize overhead at precision boundaries and the i7-10750H's AVX2 instruction set without VNNI. The benchmark measured aggregate latency. [ONNX Runtime quantization notes](https://onnxruntime.ai/docs/performance/model-optimizations/quantization.html#why-am-i-not-seeing-performance-improvements) · [Intel CPU specifications](https://www.intel.com/content/www/us/en/products/sku/201837/intel-core-i710750h-processor-12m-cache-up-to-5-00-ghz/specifications.html)
 

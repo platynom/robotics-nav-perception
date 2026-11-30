@@ -1,14 +1,18 @@
-Baseline: YOLO11n val mAP50/mAP50–95 is 0.6022/0.3904. New mAP is UNAVAILABLE because the A100 allocation failed.
-GPU FPS: UNAVAILABLE. T4 and L4 allocation returned HTTP 503. OpenVINO FP32 reached 29.5 FPS on the i7-10750H.
-Submission: Ruff and 38 tests pass. The real-image make infer run produced 3 detections. No tracked file exceeds 50 MB.
-Pending: Colab Drive mount, training, and benchmarks. Phone-photo error and the gated standout features are UNAVAILABLE.
+Baseline: YOLO11n val mAP50/mAP50–95 is 0.6022/0.3904. YOLO11s retraining required A100 or L4 and was skipped on the T4.
+GPU: TensorRT INT8 reached 614.85 FPS on NVIDIA Tesla T4 (driver 580.82.07, CUDA 13.0). CPU OpenVINO FP32 reached 29.5 FPS on the i7-10750H.
+Submission: Ruff and 38 tests pass. The real-image make infer run produced three detections. No tracked file exceeds 50 MB.
+Pending: Phone-photo error remains UNAVAILABLE until calibrated photos are collected.
 Manual validation: Capture six calibrated cone/barrier photos at 2/4/6 m, then run scripts/validate_distance.py with the phone YAML.
 
 # Project Status
 
+GPU benchmark: Colab allocated the NVIDIA Tesla T4 on the first CLI request. PyTorch FP32 91.67 FPS, PyTorch FP16 73.66 FPS, ONNX Runtime CUDA FP32 228.89 FPS, TensorRT FP16 530.59 FPS, TensorRT INT8 614.85 FPS.
+TensorRT INT8 validation mAP50/mAP50–95 was 0.5907/0.3744 after calibration on 300 validation images.
+Drive mount required separate consent. The checkpoint was fetched through the authenticated Drive connection, verified against the baseline SHA-256 and transferred with the validation-only archive through Colab CLI. The run used validation data only.
+
 Demo: restored the real ROADWork JPEG from 195d9d7, moved the generated image to assets/synthetic/, and recorded the fresh make infer results in the README.
 
-Documentation: clarified the camera assumptions, BEV consistency result, ONNX INT8 latency and deployment recommendations. TensorRT FP16 awaits GPU accuracy and throughput measurements.
+Documentation: clarified the camera assumptions, BEV consistency result, ONNX INT8 latency and deployment recommendations. GPU throughput and post-quantization validation measurements are recorded above.
 
 Phone validation: added the calibrated photo CLI and camera template. A synthetic regression test verifies pinhole, ground-plane and fused distance, coverage, and error aggregation.
 
@@ -74,5 +78,3 @@ Phone validation: added the calibrated photo CLI and camera template. A syntheti
 - **CPU-Only Execution & Adjusted Schedule**: GTX 1650 Ti Driver 517.00 + Windows Smart App Control prevented `torch==2.0.1+cu117` CUDA execution; trained on CPU (`torch==2.11.0+cpu`, 6 threads, RAM cache) at `train_imgsz=512` while evaluating/benchmarking strictly at `imgsz=640`. Secondary `yolo11s` training omitted due to CPU budget (speed/size ref benchmarked instead).
 
 ## Open Issues
-- Allocating A100, T4, and L4 through the authenticated Colab CLI returned HTTP 503 after retries. The official REST fallback could not run with the available project authorization. No training or extra test evaluation started.
-- Verified that the dataset ZIP and baseline weights are present in My Drive/eric_robotics/. A connected GPU runtime is still needed to mount them.
