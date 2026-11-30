@@ -152,12 +152,34 @@ def prepare_cone_video_clip(
             names = [n for n in rz.namelist() if n.lower().endswith((".jpg", ".jpeg", ".png"))]
             by_seq: dict[str, list[str]] = defaultdict(list)
             for n in names:
-                by_seq[str(Path(n).parent)].append(n)
-            best_seq = max(by_seq.items(), key=lambda kv: len(kv[1]))[1]
-            best_seq = sorted(best_seq)[:target_frames]
-            if len(best_seq) >= 20:
+                stem = Path(n).stem
+                seq_key = stem.rsplit("_", 1)[0] if "_" in stem else stem
+                by_seq[seq_key].append(n)
+            # Pick a continuous single-clip sequence (>= 30 frames) that visibly contains cones
+            candidates = [
+                (k, sorted(v))
+                for k, v in sorted(by_seq.items())
+                if len(v) >= min(30, target_frames)
+            ]
+            # Prefer boston/pittsburgh work-zone clips that match our cone-rich sequences
+            candidates.sort(key=lambda kv: ("boston" not in kv[0], -len(kv[1]), kv[0]))
+            detector = YOLO(str(resolve_weights_path(load_yaml("configs/train.yaml"))))
+            chosen_seq: list[str] = []
+            chosen_key = ""
+            for seq_key, seq_members in candidates[:15]:
+                mid_buf = np.frombuffer(rz.read(seq_members[len(seq_members) // 2]), dtype=np.uint8)
+                mid_im = cv2.imdecode(mid_buf, cv2.IMREAD_COLOR)
+                if mid_im is None:
+                    continue
+                pred = detector.predict(source=mid_im, imgsz=640, conf=0.35, verbose=False)[0]
+                if pred.boxes is not None and any(int(c) == 0 for c in pred.boxes.cls.tolist()):
+                    chosen_seq = seq_members[:target_frames]
+                    chosen_key = seq_key
+                    break
+
+            if len(chosen_seq) >= 20:
                 frames: list[np.ndarray] = []
-                for member in best_seq:
+                for member in chosen_seq:
                     buf = np.frombuffer(rz.read(member), dtype=np.uint8)
                     im = cv2.imdecode(buf, cv2.IMREAD_COLOR)
                     if im is not None:
@@ -168,7 +190,7 @@ def prepare_cone_video_clip(
                     for fr in frames:
                         writer.write(fr)
                     writer.release()
-                    return video_path, f"roadwork_traj_sequence ({len(frames)} frames)"
+                    return video_path, f"roadwork_dense_sequence:{chosen_key} ({len(frames)} frames)"
     except Exception:
         pass
 
@@ -314,7 +336,7 @@ def run_cone_tracking(
         prev_gray = gray
 
         writer.write(vis)
-        if frame_idx in {0, 15, 30, 45}:
+        if frame_idx in {0, 10, 20, 30}:
             keyframes.append(cv2.resize(vis, (480, 270)))
         frame_idx += 1
 

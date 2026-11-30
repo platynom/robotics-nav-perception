@@ -13,13 +13,13 @@ bev:
 tracking:
   video_path: assets/cone_sequence.mp4
   tracker_config: bytetrack.yaml
-  target_frames: 75
+  target_frames: 40
   fps: 10
   lk_max_corners: 12
   lk_quality_level: 0.05
   lk_min_distance: 4
-  roadwork_traj_images_url: https://huggingface.co/datasets/anuragxel/roadwork-dataset/resolve/main/traj_images.zip
-  roadwork_traj_ann_url: https://huggingface.co/datasets/anuragxel/roadwork-dataset/resolve/main/traj_annotations.zip
+  roadwork_traj_images_url: https://huggingface.co/datasets/anuragxel/roadwork-dataset/resolve/main/traj_images_dense.zip
+  roadwork_traj_ann_url: https://huggingface.co/datasets/anuragxel/roadwork-dataset/resolve/main/traj_annotations_dense.zip
 
 epipolar:
   focal_length_px: 763.0

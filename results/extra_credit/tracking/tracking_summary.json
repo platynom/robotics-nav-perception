@@ -1,0 +1,9 @@
+{
+  "clip_source": "roadwork_dense_sequence:boston_2bdb5a72602342a5991b402beb8b7ab4_000000_23010 (40 frames)",
+  "input_video": "C:\\Users\\Admin\\.gemini\\antigravity\\scratch\\robotics-nav-perception\\assets\\cone_sequence.mp4",
+  "output_video": "C:\\Users\\Admin\\.gemini\\antigravity\\scratch\\robotics-nav-perception\\results\\extra_credit\\tracking\\cone_tracking.mp4",
+  "frames_processed": 40,
+  "unique_track_ids": 63,
+  "mean_lk_flow_px": 25.308,
+  "processing_fps": 9.52
+}
