@@ -1,7 +1,7 @@
 Baseline: YOLO11n validation mAP50/mAP50–95 is 0.6022/0.3904. New model metrics are UNAVAILABLE until Colab training.
 GPU FPS: UNAVAILABLE pending Colab GPU benchmarks. The measured i7-10750H OpenVINO FP32 baseline is 29.5 FPS.
-Handoff: Verified baseline commit 195d9d7 and prepared the Phase 1 archive with 2,440/305/305 images and the original barrier oversampling.
-Pending: Private GitHub push, Drive transfer, training, and benchmarks. Phone validation is UNAVAILABLE pending the validation tool and photos.
+Handoff: Phase 1 archive (2,440/305/305 images and original barrier oversampling) and baseline best.pt are in My Drive/eric_robotics/.
+Pending: Colab Drive mount, GPU training, and GPU benchmarks. Phone validation is UNAVAILABLE pending the validation tool and photos.
 Manual validation: Measure and photograph the targets at 2/4/6 m, then run scripts/validate_distance.py once it is available.
 
 # Project Status
@@ -68,4 +68,4 @@ Manual validation: Measure and photograph the targets at 2/4/6 m, then run scrip
 - **CPU-Only Execution & Adjusted Schedule**: GTX 1650 Ti Driver 517.00 + Windows Smart App Control prevented `torch==2.0.1+cu117` CUDA execution; trained on CPU (`torch==2.11.0+cpu`, 6 threads, RAM cache) at `train_imgsz=512` while evaluating/benchmarking strictly at `imgsz=640`. Secondary `yolo11s` training omitted due to CPU budget (speed/size ref benchmarked instead).
 
 ## Open Issues
-- No Git remote configured yet (`git remote -v` empty); user should attach assignment remote and push `main`.
+- Colab GPU runtime access is needed for training and benchmarks.

@@ -10,7 +10,7 @@ Robotics perception assignment: detect cone, barrier, stop_sign; estimate distan
 - STATUS.md is the running log. README.md is the deliverable.
 ## Environment
 - Local laptop: Windows, GTX 1650 Ti blocked by Smart App Control. Do NOT use the local GPU.
-- GPU work runs on Google Colab via the connected runtime (A100 / L4 / T4). Dataset is on Google Drive at <DRIVE_DATASET_PATH>. Repo: https://github.com/platynom/robotics-nav-perception.
+- GPU work runs on Google Colab via the connected runtime (A100 / L4 / T4). Dataset is on Google Drive at /content/drive/MyDrive/eric_robotics/dataset_yolo.zip. Repo: https://github.com/platynom/robotics-nav-perception.
 ## Rules
 - Never fabricate numbers. Anything unmeasured is UNAVAILABLE plus the reason.
 - The test set is evaluated ONCE per final model. Select models on val only.
