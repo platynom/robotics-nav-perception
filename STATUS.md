@@ -1,8 +1,8 @@
-Done: All Phases 0-6 complete and passed (dataset, YOLO11n val mAP50=0.6022 / test mAP50=0.6328, distance geometry, 300-run benchmarks, extra credit, README, fresh-clone `make infer`).
-In Progress: None.
-Failed/Cut: CUDA/TensorRT unavailable on GTX 1650 Ti (Driver 517.00 + Smart App Control); YOLO11s training & KITTI check cut due to CPU budget / class mismatch; OpenVINO INT8 & Pruned+FT flagged >2 mAP drop.
-Blockers: No Git remote URL configured yet for `git push`.
-Next Step: Run `git remote add origin <YOUR_REPO_URL> && git push -u origin main` (and optionally update NVIDIA Driver >=550 if you want CUDA/TensorRT).
+Baseline: YOLO11n validation mAP50/mAP50–95 is 0.6022/0.3904. New model metrics are UNAVAILABLE until Colab training.
+GPU FPS: UNAVAILABLE pending Colab GPU benchmarks. The measured i7-10750H OpenVINO FP32 baseline is 29.5 FPS.
+Handoff: Verified baseline commit 195d9d7 and prepared the Phase 1 archive with 2,440/305/305 images and the original barrier oversampling.
+Pending: Private GitHub push, Drive transfer, training, and benchmarks. Phone validation is UNAVAILABLE pending the validation tool and photos.
+Manual validation: Measure and photograph the targets at 2/4/6 m, then run scripts/validate_distance.py once it is available.
 
 # Project Status
 
