@@ -566,17 +566,6 @@ def _export_yolo_split(cfg: dict[str, Any], splits: dict[str, list[SampleRecord]
     data_yaml_path = resolve_repo_path(cfg["paths"]["data_yaml"])
     data_yaml_path.write_text(yaml.safe_dump(data_yaml, sort_keys=False), encoding="utf-8")
 
-    # Seed committed sample asset image for fresh-clone `make infer`
-    sample_dst = resolve_repo_path(cfg["paths"]["sample_asset_image"])
-    sample_dst.parent.mkdir(parents=True, exist_ok=True)
-    # Pick a test image that contains both cone and barrier if available, else first cone test image
-    preferred = [
-        r for r in splits["test"]
-        if {b[0] for b in r.boxes_xyxy} >= {0, 1}
-    ] or [r for r in splits["test"] if len(r.boxes_xyxy) >= 2] or splits["test"]
-    if preferred:
-        shutil.copy2(preferred[0].image_path, sample_dst)
-
     return counts
 
 

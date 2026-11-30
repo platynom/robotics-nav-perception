@@ -16,7 +16,6 @@ paths:
   manifest_json: data/processed/manifest.json
   label_check_dir: results/label_check
   bdd100k_audit_json: results/label_check/bdd100k_schema_audit.json
-  sample_asset_image: assets/sample_road.jpg
 
 sources:
   bdd100k:

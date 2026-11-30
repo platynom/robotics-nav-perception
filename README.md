@@ -200,6 +200,8 @@ Protocol: **`640x640`**, **`batch=1`**, **`50` warm-up runs**, **`300` timed run
 
 ## 8. Reproduction Commands
 
+The default inference input is a generated roadwork scene kept outside the dataset. Use it to check inference and annotation output. Its distance labels are illustrative.
+
 ```bash
 make setup      # Install dependencies from requirements.txt
 make data       # Audit BDD100K, download ROADWork + COCO + BDD100K hard negatives, split & verify
