@@ -1,0 +1,162 @@
+{
+  "status": "UNAVAILABLE",
+  "reason": "Colab returned HTTP 503 during GPU runtime allocation after retries.",
+  "protocol": {
+    "imgsz": 640,
+    "batch": 1,
+    "warmup_runs": 50,
+    "timed_runs": 300,
+    "int8_calibration_val_images": 300
+  },
+  "training": {
+    "requested_gpu": "A100",
+    "status": "UNAVAILABLE",
+    "reason": "Colab returned HTTP 503 during GPU runtime allocation after retries.",
+    "minutes_used": 0
+  },
+  "runtimes": [
+    {
+      "requested_gpu": "T4",
+      "status": "UNAVAILABLE",
+      "reason": "Colab returned HTTP 503 during GPU runtime allocation after retries.",
+      "gpu_name": null,
+      "driver": null,
+      "cuda": null
+    },
+    {
+      "requested_gpu": "L4",
+      "status": "UNAVAILABLE",
+      "reason": "Colab returned HTTP 503 during GPU runtime allocation after retries.",
+      "gpu_name": null,
+      "driver": null,
+      "cuda": null
+    }
+  ],
+  "models": [
+    {
+      "name": "YOLO11n",
+      "weights_drive_path": "/content/drive/MyDrive/eric_robotics/best.pt",
+      "runs": [
+        {
+          "requested_gpu": "T4",
+          "backend": "PyTorch FP32",
+          "status": "UNAVAILABLE",
+          "reason": "Colab returned HTTP 503 during GPU runtime allocation after retries.",
+          "fps": null,
+          "mean_ms": null,
+          "p95_ms": null,
+          "map50": null,
+          "map50_95": null
+        },
+        {
+          "requested_gpu": "T4",
+          "backend": "PyTorch FP16",
+          "status": "UNAVAILABLE",
+          "reason": "Colab returned HTTP 503 during GPU runtime allocation after retries.",
+          "fps": null,
+          "mean_ms": null,
+          "p95_ms": null,
+          "map50": null,
+          "map50_95": null
+        },
+        {
+          "requested_gpu": "T4",
+          "backend": "ONNX Runtime CUDA FP32",
+          "status": "UNAVAILABLE",
+          "reason": "Colab returned HTTP 503 during GPU runtime allocation after retries.",
+          "fps": null,
+          "mean_ms": null,
+          "p95_ms": null,
+          "map50": null,
+          "map50_95": null
+        },
+        {
+          "requested_gpu": "T4",
+          "backend": "TensorRT FP16",
+          "status": "UNAVAILABLE",
+          "reason": "Colab returned HTTP 503 during GPU runtime allocation after retries.",
+          "fps": null,
+          "mean_ms": null,
+          "p95_ms": null,
+          "map50": null,
+          "map50_95": null
+        },
+        {
+          "requested_gpu": "T4",
+          "backend": "TensorRT INT8",
+          "status": "UNAVAILABLE",
+          "reason": "Colab returned HTTP 503 during GPU runtime allocation after retries.",
+          "fps": null,
+          "mean_ms": null,
+          "p95_ms": null,
+          "map50": null,
+          "map50_95": null
+        },
+        {
+          "requested_gpu": "L4",
+          "backend": "PyTorch FP32",
+          "status": "UNAVAILABLE",
+          "reason": "Colab returned HTTP 503 during GPU runtime allocation after retries.",
+          "fps": null,
+          "mean_ms": null,
+          "p95_ms": null,
+          "map50": null,
+          "map50_95": null
+        },
+        {
+          "requested_gpu": "L4",
+          "backend": "PyTorch FP16",
+          "status": "UNAVAILABLE",
+          "reason": "Colab returned HTTP 503 during GPU runtime allocation after retries.",
+          "fps": null,
+          "mean_ms": null,
+          "p95_ms": null,
+          "map50": null,
+          "map50_95": null
+        },
+        {
+          "requested_gpu": "L4",
+          "backend": "ONNX Runtime CUDA FP32",
+          "status": "UNAVAILABLE",
+          "reason": "Colab returned HTTP 503 during GPU runtime allocation after retries.",
+          "fps": null,
+          "mean_ms": null,
+          "p95_ms": null,
+          "map50": null,
+          "map50_95": null
+        },
+        {
+          "requested_gpu": "L4",
+          "backend": "TensorRT FP16",
+          "status": "UNAVAILABLE",
+          "reason": "Colab returned HTTP 503 during GPU runtime allocation after retries.",
+          "fps": null,
+          "mean_ms": null,
+          "p95_ms": null,
+          "map50": null,
+          "map50_95": null
+        },
+        {
+          "requested_gpu": "L4",
+          "backend": "TensorRT INT8",
+          "status": "UNAVAILABLE",
+          "reason": "Colab returned HTTP 503 during GPU runtime allocation after retries.",
+          "fps": null,
+          "mean_ms": null,
+          "p95_ms": null,
+          "map50": null,
+          "map50_95": null
+        }
+      ]
+    },
+    {
+      "name": "Selected YOLO11s/YOLO11m",
+      "status": "UNAVAILABLE",
+      "reason": "A100 allocation failed, so YOLO11s/YOLO11m were not trained and no model was selected.",
+      "cpu_openvino_fp32": {
+        "status": "UNAVAILABLE",
+        "reason": "A100 allocation failed, so YOLO11s/YOLO11m were not trained and no model was selected."
+      }
+    }
+  ]
+}

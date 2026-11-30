@@ -1,8 +1,8 @@
-Baseline: YOLO11n validation mAP50/mAP50–95 is 0.6022/0.3904. New model metrics are UNAVAILABLE until Colab training.
-GPU FPS: UNAVAILABLE pending Colab GPU benchmarks. The measured i7-10750H OpenVINO FP32 baseline is 29.5 FPS.
-Handoff: Phase 1 archive (2,440/305/305 images and original barrier oversampling) and baseline best.pt are in My Drive/eric_robotics/.
-Pending: Colab Drive mount, GPU training, and GPU benchmarks. Phone-photo error is UNAVAILABLE pending calibrated photos.
-Manual validation: Measure and photograph the targets at 2/4/6 m, then run scripts/validate_distance.py with the calibrated camera YAML.
+Baseline: YOLO11n val mAP50/mAP50–95 is 0.6022/0.3904. New mAP is UNAVAILABLE because the A100 allocation failed.
+GPU FPS: UNAVAILABLE. T4 and L4 allocation returned HTTP 503. OpenVINO FP32 reached 29.5 FPS on the i7-10750H.
+Submission: Ruff and 38 tests pass. Fresh-clone make infer produced five detections on the generated demo. No tracked file exceeds 50 MB.
+Pending: Colab Drive mount, training, and benchmarks. Phone-photo error and the gated standout features are UNAVAILABLE.
+Manual validation: Capture six calibrated cone/barrier photos at 2/4/6 m, then run scripts/validate_distance.py with the phone YAML.
 
 # Project Status
 
@@ -74,4 +74,5 @@ Phone validation: added the calibrated photo CLI and camera template. A syntheti
 - **CPU-Only Execution & Adjusted Schedule**: GTX 1650 Ti Driver 517.00 + Windows Smart App Control prevented `torch==2.0.1+cu117` CUDA execution; trained on CPU (`torch==2.11.0+cpu`, 6 threads, RAM cache) at `train_imgsz=512` while evaluating/benchmarking strictly at `imgsz=640`. Secondary `yolo11s` training omitted due to CPU budget (speed/size ref benchmarked instead).
 
 ## Open Issues
-- Colab GPU runtime access is needed for training and benchmarks.
+- Allocating A100, T4, and L4 through the authenticated Colab CLI returned HTTP 503 after retries. The official REST fallback could not run with the available project authorization. No training or extra test evaluation started.
+- Verified that the dataset ZIP and baseline weights are present in My Drive/eric_robotics/. A connected GPU runtime is still needed to mount them.
