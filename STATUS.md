@@ -1,8 +1,8 @@
-Done: Phases 0-3 complete (scaffold, 3,050-image dataset, YOLO11n val mAP50=0.6022 / test mAP50=0.6328, geometric distance tests + 16 annotated samples).
-In Progress: Starting Phase 4 edge optimization (ONNX FP32/INT8, OpenVINO FP32/INT8, structured pruning, 300-run benchmarks).
-Failed/Cut: CUDA unavailable on GTX 1650 Ti (Driver 517.00 + Windows Smart App Control); YOLO11s training & KITTI LiDAR check omitted due to CPU budget / class mismatch.
+Done: Phases 0-4 complete (scaffold, 3,050-image dataset, YOLO11n val mAP50=0.6022 / test mAP50=0.6328, distance pipeline, and 300-run edge benchmarks).
+In Progress: Running Phase 5 extra credit (BEV homography cross-check, ByteTrack+LK cone tracking, epipolar derivation).
+Failed/Cut: CUDA/TensorRT unavailable on GTX 1650 Ti (Driver 517.00 + Windows Smart App Control); OpenVINO INT8 & Pruned+FT flagged for >2 mAP drop.
 Blockers: None.
-Next Step: Wait for autonomous completion of Phases 4-6.
+Next Step: Wait for autonomous completion of Phases 5-6.
 
 # Project Status
 
@@ -24,15 +24,27 @@ Next Step: Wait for autonomous completion of Phases 4-6.
 | Phase 1: Dataset | DONE | PASS | BDD100K gap confirmed; 2,996/971/1,403 train instances; 0 corrupt/empty labels; 75 overlays visually verified |
 | Phase 2: Training | DONE | PASS | Attempt 2 val `mAP50=0.6022` (`0.616/0.309/0.881`); single test `mAP50=0.6328` (`mAP50-95=0.4216`) |
 | Phase 3: Distance | DONE | PASS | 24/24 unit tests pass (`<0.5%` pinhole, `<2%` fused); 75-row sensitivity table; 16 samples verified |
-| Phase 4: Edge Optimization | IN PROGRESS | PENDING | Exporting ONNX/OpenVINO INT8 (300 val imgs), pruning + fine-tune, and benchmarking |
-| Phase 5: Extra Credit | PENDING | PENDING | |
+| Phase 4: Edge Optimization | DONE | PASS | 8 variants benchmarked/logged (`50` warmup, `300` runs @ `640`); OpenVINO INT8 reaches `43.8 FPS` CPU (`3.26 MB`); `>2 mAP` drops flagged |
+| Phase 5: Extra Credit | IN PROGRESS | PENDING | Running BEV homography, ByteTrack+LK tracking, and epipolar figure generation |
 | Phase 6: Submission | PENDING | PENDING | |
 
+## Phase 4 Edge Benchmark Summary (`640x640`, `batch=1`, 50 warm-up + 300 timed runs)
+| Variant | Status | Size (MB) | mAP50-95 | mAP50 | ΔmAP50-95 | CPU Mean/p95 (ms) | CPU FPS | Flag | Notes |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- |
+| YOLO11n PyTorch FP32 | OK | 5.18 | 0.3904 | 0.6022 | +0.0000 | 101.67 / 124.03 | 9.8 | OK | Baseline |
+| YOLO11n ONNX FP32 | OK | 9.93 | 0.3916 | 0.5996 | +0.0012 | 60.61 / 66.59 | 16.5 | OK | ORT CPUExecutionProvider |
+| YOLO11n ONNX INT8 (Static) | OK | 4.01 | 0.3779 | 0.5843 | -0.0125 | 77.23 / 83.40 | 12.9 | OK | QDQ MinMax, 300 val imgs |
+| YOLO11n OpenVINO FP32 | OK | 10.25 | 0.3916 | 0.5996 | +0.0012 | 33.86 / 45.78 | 29.5 | OK | OpenVINO CPU (3.0x speedup, 0 loss) |
+| YOLO11n OpenVINO INT8 | OK | 3.26 | 0.3456 | 0.5646 | -0.0448 | 22.82 / 31.47 | 43.8 | **DROP > 2 mAP** | NNCF MIXED, 300 val imgs (4.45x speedup) |
+| YOLO11n Pruned + FT | OK | 4.30 | 0.3509 | 0.5486 | -0.0395 | 84.76 / 100.54 | 11.8 | **DROP > 2 mAP** | -18.35% params (`5.35` vs `6.38` GFLOPs) |
+| YOLO11s PyTorch FP32 (Ref) | OK | 18.42 | — | — | — | 205.86 / 240.32 | 4.9 | OK | Speed/size ref (not fine-tuned) |
+| YOLO11n TensorRT FP16/INT8 | UNAVAILABLE | — | — | — | — | — | — | OK | Driver 517.00 (CUDA 11.7 ceiling) incompatible with TRT 10 / CUDA 12; Smart App Control blocks `cu117` DLLs |
+
+- Visual artifacts verified in `results/benchmark/`: `latency_fps_comparison.png`, `pareto_map_vs_fps.png`, and 8 before/after comparison grids in `results/benchmark/before_after/` (`coco_*` + `rw_*`).
+
 ## Phase 3 Distance Estimation Summary
-- **Ground-Truth Depth Disclaimer**: **There is no ground-truth metric depth** in BDD100K, ROADWork, or COCO. All metric distance accuracy is validated on synthetic 3D camera projections (`tests/test_distance.py`, 24/24 passed with `<0.5%` pinhole error and `<2%` ground-plane/fused error) and bounded analytically via the `±10%` focal length & `±5 px` bounding-box sensitivity table (`results/distance/sensitivity_table.md`).
-- **BDD100K Intrinsics Rationale**: BDD100K does not publish camera calibration matrices. Frames are 1280x720 dashcam videos crowdsourced via Nexar smartphones (~80° horizontal FOV), giving $f_x = f_y = 1280 / (2 \tan 40^\circ) \approx 763\text{ px}$ and principal point $(640, 360)$, scaled proportionally for other resolutions (`configs/distance.yaml`).
-- **Per-Class Real Heights**: `cone = 0.71 m` (FHWA MUTCD 6K.02), `barrier = 0.81 m` (AASHTO/FHWA 32-in barrier), `stop_sign = 0.762 m` (FHWA MUTCD 2B.03; elevated pole-mounted, uses pinhole height/width rather than ground-plane contact).
-- **Optional KITTI LiDAR Check**: Omitted because KITTI 3D object detection annotates `Car/Pedestrian/Cyclist` rather than `cone/barrier/stop_sign` and requires multi-GB downloads under CPU/disk constraints.
+- **Ground-Truth Depth Disclaimer**: **There is no ground-truth metric depth** in BDD100K, ROADWork, or COCO. Accuracy is verified on synthetic 3D projections (`24/24` passed, `<0.5%` pinhole, `<2%` fused) and bounded via `±10% f` & `±5 px` sensitivity (`results/distance/sensitivity_table.md`).
+- **BDD100K Intrinsics**: Estimated from 1280x720 Nexar dashcams (~80° HFOV -> `f_x = f_y = 763 px`, `c_x = 640`, `c_y = 360`).
 
 ## Phase 2 Training & Evaluation Metrics (Evaluated at 640px)
 | Split / Stage | Overall mAP50 | Overall mAP50-95 | Precision | Recall | `cone` AP50 | `barrier` AP50 | `stop_sign` AP50 |
@@ -41,18 +53,15 @@ Next Step: Wait for autonomous completion of Phases 4-6.
 | Val (Attempt 2: +Stage 3 Balanced) | **0.6022** | **0.3904** | 0.7124 | 0.5704 | **0.6160** | **0.3093** | **0.8812** |
 | **Test (Single-Use Final Eval)** | **0.6328** | **0.4216** | 0.6695 | 0.6112 | **0.6335** | **0.3418** | **0.9232** |
 
-## Phase 1 Dataset Summary
-- BDD100K (`samples.json`, 10,000 frames): 13 label classes, strictly `0` `cone`, `0` `barrier`, `0` `stop_sign`; `260` frames without `traffic sign` used as hard negatives.
-- Final split (10 near-dups removed, sequence-grouped): Train `2,440` (`2,996` cone / `971` barrier / `1,403` stop_sign / `208` hard neg), Val `305` (`378`/`156`/`176`/`26`), Test `305` (`341`/`194`/`164`/`26`).
-
 ## Gate Attempt Logs
 - **Phase 0**: Attempt 1 blocked by Smart App Control on `torch==2.0.1+cu117` & `lap==0.5.14`; Attempt 2 passed cleanly with `torch==2.11.0+cpu` + SciPy tracker.
 - **Phase 1**: Attempt 1 cancelled at 251 ROADWork images to optimize workers (4->12) and cap; Attempt 2 passed all checks + visual inspection.
-- **Phase 2**: Attempt 1 `barrier=0.2856 < 0.30` FAIL (3:1 class imbalance); Attempt 2 (`stage3_balanced` 2x barrier oversampling) PASS `val mAP50=0.6022`, single test `mAP50=0.6328`.
-- **Phase 3**: Attempt 1 PASS (24/24 unit tests, 75-row sensitivity table, 16 annotated samples visually verified).
+- **Phase 2**: Attempt 1 `barrier=0.2856 < 0.30` FAIL; Attempt 2 (`stage3_balanced` 2x barrier oversampling) PASS `val mAP50=0.6022`, single test `mAP50=0.6328`.
+- **Phase 3**: Attempt 1 PASS (24/24 unit tests, sensitivity table, 16 annotated samples).
+- **Phase 4**: Fixed PyTorch 2.11 ONNX (`dynamo=False` opset 17 + `Softmax` calibration + metadata), `C3k2.cv1/cv2` DepGraph ignore in `torch_pruning`, and `*_openvino_model` dir naming for `AutoBackend`; full benchmark completed and flagged >2 mAP drops cleanly.
 
 ## Deviations
-- **CPU-Only Execution & Adjusted Schedule**: GTX 1650 Ti Driver 517.00 + Windows Smart App Control prevented `torch==2.0.1+cu117` CUDA execution; trained on CPU (`torch==2.11.0+cpu`, 6 threads, RAM cache) at `train_imgsz=512` (`4 frozen + 8 unfrozen + 6 balanced continuation`) while keeping all validation, test evaluation, inference, and Phase 4 benchmarks at `imgsz=640`. Secondary `yolo11s` training omitted due to CPU budget.
+- **CPU-Only Execution & Adjusted Schedule**: GTX 1650 Ti Driver 517.00 + Windows Smart App Control prevented `torch==2.0.1+cu117` CUDA execution; trained on CPU (`torch==2.11.0+cpu`, 6 threads, RAM cache) at `train_imgsz=512` while evaluating/benchmarking strictly at `imgsz=640`. Secondary `yolo11s` training omitted due to CPU budget (speed/size ref benchmarked instead).
 
 ## Open Issues
 - None.

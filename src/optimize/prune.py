@@ -11,7 +11,7 @@ import torch.nn as nn
 import torch_pruning as tp
 from ultralytics import YOLO
 from ultralytics.models.yolo.detect import DetectionTrainer
-from ultralytics.nn.modules import Detect
+from ultralytics.nn.modules import C3k2, Detect
 from ultralytics.utils import DEFAULT_CFG
 from ultralytics.utils.torch_utils import de_parallel
 
@@ -50,11 +50,30 @@ def prune_and_finetune(
     example_inputs = torch.randn(1, 3, imgsz, imgsz)
     orig_macs, orig_params = tp.utils.count_ops_and_params(model, example_inputs)
 
+    final_pruned_path = models_dir / "yolo11n_pruned.pt"
+    if final_pruned_path.exists():
+        reloaded = YOLO(str(final_pruned_path))
+        reloaded_model = de_parallel(reloaded.model).float().cpu().eval()
+        final_macs, final_params = tp.utils.count_ops_and_params(reloaded_model, example_inputs)
+        if final_params < orig_params:
+            return {
+                "pruned_weights_path": str(final_pruned_path),
+                "orig_params": int(orig_params),
+                "pruned_params": int(final_params),
+                "param_reduction_pct": round((1.0 - final_params / orig_params) * 100.0, 2),
+                "orig_gflops": round((2.0 * orig_macs) / 1e9, 3),
+                "pruned_gflops": round((2.0 * final_macs) / 1e9, 3),
+            }
+
     ignored_layers: list[nn.Module] = []
     for module in model.modules():
         cls_name = type(module).__name__
         if isinstance(module, Detect) or "PSA" in cls_name or "Attention" in cls_name:
             ignored_layers.append(module)
+        elif isinstance(module, C3k2):
+            # C3k2.cv1 uses .chunk(2, 1) and cv2 joins residual Concat; prune internal bottlenecks & stem/downsampling Convs cleanly.
+            ignored_layers.append(module.cv1)
+            ignored_layers.append(module.cv2)
 
     importance = tp.importance.MagnitudeImportance(p=2)
     pruner = tp.pruner.MagnitudePruner(

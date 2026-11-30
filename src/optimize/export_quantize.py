@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import shutil
+from copy import deepcopy
 from pathlib import Path
 from typing import Any
 
@@ -10,6 +11,7 @@ import cv2
 import numpy as np
 import onnx
 import onnxruntime as ort
+import torch
 from onnxruntime.quantization import (
     CalibrationDataReader,
     CalibrationMethod,
@@ -61,19 +63,50 @@ class YoloCalibrationDataReader(CalibrationDataReader):
         self._iter = iter(self.image_paths)
 
 
+def _attach_ultralytics_metadata(proto: onnx.ModelProto, names: dict[int, str], imgsz: int) -> None:
+    meta = {
+        "stride": "32",
+        "task": "detect",
+        "batch": "1",
+        "imgsz": f"[{imgsz}, {imgsz}]",
+        "names": str(names),
+    }
+    existing = {p.key for p in proto.metadata_props}
+    for k, v in meta.items():
+        if k not in existing:
+            p = proto.metadata_props.add()
+            p.key = k
+            p.value = v
+
+
 def export_onnx_fp32(
     weights_path: Path, out_onnx: Path, imgsz: int = 640, opset: int = 17
 ) -> Path:
-    """Export PyTorch YOLO weights to ONNX FP32 and verify the graph."""
+    """Export PyTorch YOLO weights to classic opset-17 ONNX FP32 with Ultralytics metadata."""
     out_onnx.parent.mkdir(parents=True, exist_ok=True)
-    model = YOLO(str(weights_path))
-    exported = Path(
-        model.export(format="onnx", imgsz=imgsz, opset=opset, dynamic=False, simplify=False)
+    yolo = YOLO(str(weights_path))
+    names = {int(k): str(v) for k, v in yolo.names.items()}
+    model = deepcopy(yolo.model).float().cpu().eval()
+    for mod in model.modules():
+        if hasattr(mod, "export"):
+            mod.export = True
+            mod.format = "onnx"
+
+    dummy = torch.zeros(1, 3, imgsz, imgsz, dtype=torch.float32)
+    # Use classic TorchScript exporter (dynamo=False) so opset 17 & /model.23/ names are preserved cleanly
+    torch.onnx.export(
+        model,
+        dummy,
+        str(out_onnx),
+        opset_version=min(opset, 17),
+        dynamo=False,
+        input_names=["images"],
+        output_names=["output0"],
     )
-    if exported.resolve() != out_onnx.resolve():
-        shutil.move(str(exported), str(out_onnx))
-    model_proto = onnx.load(str(out_onnx))
-    onnx.checker.check_model(model_proto)
+    proto = onnx.load(str(out_onnx))
+    _attach_ultralytics_metadata(proto, names, imgsz)
+    onnx.save(proto, str(out_onnx))
+    onnx.checker.check_model(onnx.load(str(out_onnx)))
     return out_onnx
 
 
@@ -89,6 +122,7 @@ def quantize_onnx_static_int8(
     preproc_onnx = int8_onnx.with_name(fp32_onnx.stem + "_preproc.onnx")
     quant_pre_process(str(fp32_onnx), str(preproc_onnx), skip_symbolic_shape=False)
 
+    fp32_proto = onnx.load(str(fp32_onnx))
     model_proto = onnx.load(str(preproc_onnx))
     patterns = exclude_patterns or ["/model.23/", "dfl"]
     nodes_to_exclude = [
@@ -109,11 +143,21 @@ def quantize_onnx_static_int8(
         activation_type=QuantType.QUInt8,
         weight_type=QuantType.QInt8,
         calibrate_method=CalibrationMethod.MinMax,
-        op_types_to_quantize=["Conv", "MatMul"],
+        op_types_to_quantize=["Conv", "MatMul", "Softmax"],
         nodes_to_exclude=nodes_to_exclude,
     )
     if preproc_onnx.exists():
         preproc_onnx.unlink()
+
+    # Preserve Ultralytics metadata on the quantized ONNX model for AutoBackend eval
+    int8_proto = onnx.load(str(int8_onnx))
+    existing_keys = {p.key for p in int8_proto.metadata_props}
+    for prop in fp32_proto.metadata_props:
+        if prop.key not in existing_keys:
+            p = int8_proto.metadata_props.add()
+            p.key = prop.key
+            p.value = prop.value
+    onnx.save(int8_proto, str(int8_onnx))
 
     # Smoke-test session load
     ort_int8 = ort.InferenceSession(str(int8_onnx), providers=["CPUExecutionProvider"])
@@ -138,14 +182,15 @@ def export_openvino_fp32_and_int8(
     import openvino as ov
 
     models_dir.mkdir(parents=True, exist_ok=True)
-    fp32_dir = models_dir / f"{weights_path.stem}_openvino_fp32"
-    int8_dir = models_dir / f"{weights_path.stem}_openvino_int8"
+    fp32_dir = models_dir / f"{weights_path.stem}_fp32_openvino_model"
+    int8_dir = models_dir / f"{weights_path.stem}_int8_openvino_model"
 
-    model = YOLO(str(weights_path))
-    exported_dir = Path(model.export(format="openvino", imgsz=imgsz, int8=False, half=False))
-    if fp32_dir.exists():
-        shutil.rmtree(fp32_dir)
-    shutil.move(str(exported_dir), str(fp32_dir))
+    if not (fp32_dir.exists() and any(fp32_dir.glob("*.xml"))):
+        model = YOLO(str(weights_path))
+        exported_dir = Path(model.export(format="openvino", imgsz=imgsz, int8=False, half=False))
+        if fp32_dir.exists():
+            shutil.rmtree(fp32_dir)
+        shutil.move(str(exported_dir), str(fp32_dir))
 
     xml_files = list(fp32_dir.glob("*.xml"))
     if not xml_files:
@@ -153,40 +198,42 @@ def export_openvino_fp32_and_int8(
     fp32_xml = xml_files[0]
 
     core = ov.Core()
-    ov_model = core.read_model(str(fp32_xml))
-    input_name = ov_model.inputs[0].get_any_name()
+    if not (int8_dir.exists() and any(int8_dir.glob("*.xml"))):
+        ov_model = core.read_model(str(fp32_xml))
+        input_name = ov_model.inputs[0].get_any_name()
 
-    calib_tensors = [letterbox_preprocess(p, imgsz) for p in calib_images]
-    calibration_dataset = nncf.Dataset(calib_tensors, lambda x: {input_name: x})
+        calib_tensors = [letterbox_preprocess(p, imgsz) for p in calib_images]
+        calibration_dataset = nncf.Dataset(calib_tensors, lambda x: {input_name: x})
 
-    quantized_model = nncf.quantize(
-        model=ov_model,
-        calibration_dataset=calibration_dataset,
-        preset=nncf.QuantizationPreset.MIXED,
-        subset_size=len(calib_tensors),
-        fast_bias_correction=True,
-    )
+        quantized_model = nncf.quantize(
+            model=ov_model,
+            calibration_dataset=calibration_dataset,
+            preset=nncf.QuantizationPreset.MIXED,
+            subset_size=len(calib_tensors),
+            fast_bias_correction=True,
+        )
 
-    if int8_dir.exists():
-        shutil.rmtree(int8_dir)
-    int8_dir.mkdir(parents=True, exist_ok=True)
-    int8_xml = int8_dir / fp32_xml.name
-    ov.save_model(quantized_model, str(int8_xml))
-    # Copy Ultralytics metadata.yaml if present
-    meta_yaml = fp32_dir / "metadata.yaml"
-    if meta_yaml.exists():
-        shutil.copy2(meta_yaml, int8_dir / "metadata.yaml")
+        if int8_dir.exists():
+            shutil.rmtree(int8_dir)
+        int8_dir.mkdir(parents=True, exist_ok=True)
+        int8_xml = int8_dir / fp32_xml.name
+        ov.save_model(quantized_model, str(int8_xml))
+        meta_yaml = fp32_dir / "metadata.yaml"
+        if meta_yaml.exists():
+            shutil.copy2(meta_yaml, int8_dir / "metadata.yaml")
+    else:
+        int8_xml = list(int8_dir.glob("*.xml"))[0]
 
-    # Smoke-test compilation on CPU
     compiled = core.compile_model(str(int8_xml), "CPU")
-    _ = compiled({input_name: np.zeros((1, 3, imgsz, imgsz), dtype=np.float32)})
+    in_name = compiled.input(0).get_any_name()
+    _ = compiled({in_name: np.zeros((1, 3, imgsz, imgsz), dtype=np.float32)})
 
     return {
         "openvino_fp32_dir": str(fp32_dir),
         "openvino_fp32_xml": str(fp32_xml),
         "openvino_int8_dir": str(int8_dir),
         "openvino_int8_xml": str(int8_xml),
-        "calibration_images": len(calib_tensors),
+        "calibration_images": len(calib_images),
     }
 
 

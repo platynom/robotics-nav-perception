@@ -15,6 +15,7 @@ data/processed/
 
 # Ultralytics / temporary training artifacts (weights/yolo11n_best.pt is kept)
 runs/
+results/benchmark/models/
 *.pt.tmp
 *.onnx.data
 yolo11n.pt

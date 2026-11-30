@@ -13,14 +13,14 @@ benchmark:
 
 quantization:
   calibration_images: 300
-  onnx_opset: 17
+  onnx_opset: 18
   onnx_exclude_tail_patterns:
     - "/model.23/"
     - "dfl"
   openvino_subset_size: 300
 
 pruning:
-  pruning_ratio: 0.20
+  pruning_ratio: 0.25
   round_to: 8
   recovery_epochs: 4
   recovery_imgsz: 512

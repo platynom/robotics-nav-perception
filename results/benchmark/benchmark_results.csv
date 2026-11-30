@@ -1,0 +1,9 @@
+variant,status,size_mb,map50_95,map50,cpu_mean_ms,cpu_p95_ms,cpu_fps,gpu_mean_ms,gpu_p95_ms,gpu_fps,delta_map50_95,flag,notes
+YOLO11n PyTorch FP32,OK,5.185,0.3904,0.6022,101.674,124.03,9.84,,,,0.0,,Baseline
+YOLO11n ONNX FP32,OK,9.93,0.3916,0.5996,60.612,66.587,16.5,,,,0.0012,,ORT CPUExecutionProvider
+YOLO11n ONNX INT8 (Static),OK,4.013,0.3779,0.5843,77.227,83.402,12.95,,,,-0.0125,,"QDQ MinMax, 300 val imgs"
+YOLO11n OpenVINO FP32,OK,10.252,0.3916,0.5996,33.858,45.785,29.54,,,,0.0012,,OpenVINO CPU
+YOLO11n OpenVINO INT8,OK,3.262,0.3456,0.5646,22.817,31.474,43.83,,,,-0.0448,DROP > 2 mAP,"NNCF MIXED, 300 val imgs"
+YOLO11n Pruned + FT,OK,4.296,0.3509,0.5486,84.76,100.542,11.8,,,,-0.0395,DROP > 2 mAP,-18.35% params (5.346 vs 6.38 GFLOPs)
+YOLO11s PyTorch FP32 (Speed/Size Ref),OK,18.419,,,205.857,240.321,4.86,,,,,,Backbone speed/size ref; not fine-tuned due to CPU budget
+YOLO11n TensorRT FP16/INT8,UNAVAILABLE,,,,,,,,,,,,TensorRT Python runtime not installed (ModuleNotFoundError: No module named 'tensorrt'). Host GPU GTX 1650 Ti uses Windows Driver 517.00 (max CUDA 11.7); PyPI TensorRT 10.x requires CUDA 12.x / Driver >=525.
