@@ -1,0 +1,492 @@
+[
+  {
+    "input": "C:\\Users\\Admin\\.gemini\\antigravity\\scratch\\robotics-nav-perception\\data\\processed\\yolo_dataset\\images\\test\\rw_boston_2bdb5a72602342a5991b402beb8b7ab4_000000_23160.jpg",
+    "output": "C:\\Users\\Admin\\.gemini\\antigravity\\scratch\\robotics-nav-perception\\results\\distance\\rw_boston_2bdb5a72602342a5991b402beb8b7ab4_000000_23160_annotated.jpg",
+    "num_detections": 9,
+    "detections": [
+      {
+        "class": "cone",
+        "confidence": 0.7869,
+        "bbox_xyxy": [
+          730.77,
+          675.66,
+          772.75,
+          746.01
+        ],
+        "distance_m": 5.97,
+        "pinhole_m": 11.55,
+        "ground_plane_m": 5.78,
+        "lateral_x_m": -1.09,
+        "method": "fused_inverse_variance",
+        "truncated": false
+      },
+      {
+        "class": "cone",
+        "confidence": 0.7548,
+        "bbox_xyxy": [
+          271.32,
+          681.12,
+          313.36,
+          752.73
+        ],
+        "distance_m": 5.81,
+        "pinhole_m": 11.35,
+        "ground_plane_m": 5.62,
+        "lateral_x_m": -3.39,
+        "method": "fused_inverse_variance",
+        "truncated": false
+      },
+      {
+        "class": "cone",
+        "confidence": 0.7384,
+        "bbox_xyxy": [
+          301.42,
+          751.05,
+          423.65,
+          931.35
+        ],
+        "distance_m": 3.47,
+        "pinhole_m": 4.51,
+        "ground_plane_m": 3.28,
+        "lateral_x_m": -1.81,
+        "method": "fused_inverse_variance",
+        "truncated": false
+      },
+      {
+        "class": "cone",
+        "confidence": 0.723,
+        "bbox_xyxy": [
+          579.43,
+          697.17,
+          646.71,
+          803.46
+        ],
+        "distance_m": 4.9,
+        "pinhole_m": 7.64,
+        "ground_plane_m": 4.68,
+        "lateral_x_m": -1.48,
+        "method": "fused_inverse_variance",
+        "truncated": false
+      },
+      {
+        "class": "cone",
+        "confidence": 0.7192,
+        "bbox_xyxy": [
+          99.1,
+          695.36,
+          152.94,
+          784.63
+        ],
+        "distance_m": 5.19,
+        "pinhole_m": 9.1,
+        "ground_plane_m": 4.99,
+        "lateral_x_m": -3.78,
+        "method": "fused_inverse_variance",
+        "truncated": false
+      },
+      {
+        "class": "cone",
+        "confidence": 0.7149,
+        "bbox_xyxy": [
+          819.26,
+          658.36,
+          853.35,
+          717.85
+        ],
+        "distance_m": 6.73,
+        "pinhole_m": 13.66,
+        "ground_plane_m": 6.53,
+        "lateral_x_m": -0.73,
+        "method": "fused_inverse_variance",
+        "truncated": false
+      },
+      {
+        "class": "cone",
+        "confidence": 0.703,
+        "bbox_xyxy": [
+          460.49,
+          659.73,
+          493.15,
+          718.33
+        ],
+        "distance_m": 6.7,
+        "pinhole_m": 13.87,
+        "ground_plane_m": 6.51,
+        "lateral_x_m": -2.83,
+        "method": "fused_inverse_variance",
+        "truncated": false
+      },
+      {
+        "class": "cone",
+        "confidence": 0.6362,
+        "bbox_xyxy": [
+          551.37,
+          653.33,
+          577.49,
+          697.97
+        ],
+        "distance_m": 7.33,
+        "pinhole_m": 18.21,
+        "ground_plane_m": 7.19,
+        "lateral_x_m": -2.53,
+        "method": "fused_inverse_variance",
+        "truncated": false
+      },
+      {
+        "class": "cone",
+        "confidence": 0.399,
+        "bbox_xyxy": [
+          583.33,
+          648.41,
+          602.03,
+          688.14
+        ],
+        "distance_m": 7.69,
+        "pinhole_m": 20.45,
+        "ground_plane_m": 7.57,
+        "lateral_x_m": -2.47,
+        "method": "fused_inverse_variance",
+        "truncated": false
+      }
+    ]
+  },
+  {
+    "input": "C:\\Users\\Admin\\.gemini\\antigravity\\scratch\\robotics-nav-perception\\data\\processed\\yolo_dataset\\images\\test\\rw_boston_2d8e13b1a8304d8395dcf6479ca61814_000001_06630.jpg",
+    "output": "C:\\Users\\Admin\\.gemini\\antigravity\\scratch\\robotics-nav-perception\\results\\distance\\rw_boston_2d8e13b1a8304d8395dcf6479ca61814_000001_06630_annotated.jpg",
+    "num_detections": 1,
+    "detections": [
+      {
+        "class": "cone",
+        "confidence": 0.4384,
+        "bbox_xyxy": [
+          1589.01,
+          714.02,
+          1630.43,
+          789.63
+        ],
+        "distance_m": 5.04,
+        "pinhole_m": 10.75,
+        "ground_plane_m": 4.9,
+        "lateral_x_m": 2.86,
+        "method": "fused_inverse_variance",
+        "truncated": false
+      }
+    ]
+  },
+  {
+    "input": "C:\\Users\\Admin\\.gemini\\antigravity\\scratch\\robotics-nav-perception\\data\\processed\\yolo_dataset\\images\\test\\rw_boston_2d8e13b1a8304d8395dcf6479ca61814_000006_01470.jpg",
+    "output": "C:\\Users\\Admin\\.gemini\\antigravity\\scratch\\robotics-nav-perception\\results\\distance\\rw_boston_2d8e13b1a8304d8395dcf6479ca61814_000006_01470_annotated.jpg",
+    "num_detections": 1,
+    "detections": [
+      {
+        "class": "barrier",
+        "confidence": 0.3409,
+        "bbox_xyxy": [
+          1549.94,
+          781.62,
+          1919.75,
+          1080.0
+        ],
+        "distance_m": 2.62,
+        "pinhole_m": 3.11,
+        "ground_plane_m": 2.43,
+        "lateral_x_m": 1.77,
+        "method": "fused_inverse_variance",
+        "truncated": true
+      }
+    ]
+  },
+  {
+    "input": "C:\\Users\\Admin\\.gemini\\antigravity\\scratch\\robotics-nav-perception\\data\\processed\\yolo_dataset\\images\\test\\rw_boston_2d8e13b1a8304d8395dcf6479ca61814_000006_01680.jpg",
+    "output": "C:\\Users\\Admin\\.gemini\\antigravity\\scratch\\robotics-nav-perception\\results\\distance\\rw_boston_2d8e13b1a8304d8395dcf6479ca61814_000006_01680_annotated.jpg",
+    "num_detections": 3,
+    "detections": [
+      {
+        "class": "cone",
+        "confidence": 0.6653,
+        "bbox_xyxy": [
+          517.45,
+          747.07,
+          609.0,
+          928.24
+        ],
+        "distance_m": 3.49,
+        "pinhole_m": 4.49,
+        "ground_plane_m": 3.3,
+        "lateral_x_m": -1.21,
+        "method": "fused_inverse_variance",
+        "truncated": false
+      },
+      {
+        "class": "cone",
+        "confidence": 0.6155,
+        "bbox_xyxy": [
+          626.82,
+          719.82,
+          685.65,
+          816.07
+        ],
+        "distance_m": 4.66,
+        "pinhole_m": 8.44,
+        "ground_plane_m": 4.49,
+        "lateral_x_m": -1.24,
+        "method": "fused_inverse_variance",
+        "truncated": false
+      },
+      {
+        "class": "cone",
+        "confidence": 0.5997,
+        "bbox_xyxy": [
+          577.5,
+          732.9,
+          629.35,
+          857.35
+        ],
+        "distance_m": 4.16,
+        "pinhole_m": 6.53,
+        "ground_plane_m": 3.96,
+        "lateral_x_m": -1.3,
+        "method": "fused_inverse_variance",
+        "truncated": false
+      }
+    ]
+  },
+  {
+    "input": "C:\\Users\\Admin\\.gemini\\antigravity\\scratch\\robotics-nav-perception\\data\\processed\\yolo_dataset\\images\\test\\rw_boston_2d8e13b1a8304d8395dcf6479ca61814_000001_13980.jpg",
+    "output": "C:\\Users\\Admin\\.gemini\\antigravity\\scratch\\robotics-nav-perception\\results\\distance\\rw_boston_2d8e13b1a8304d8395dcf6479ca61814_000001_13980_annotated.jpg",
+    "num_detections": 0,
+    "detections": []
+  },
+  {
+    "input": "C:\\Users\\Admin\\.gemini\\antigravity\\scratch\\robotics-nav-perception\\data\\processed\\yolo_dataset\\images\\test\\rw_boston_2d8e13b1a8304d8395dcf6479ca61814_000001_15360.jpg",
+    "output": "C:\\Users\\Admin\\.gemini\\antigravity\\scratch\\robotics-nav-perception\\results\\distance\\rw_boston_2d8e13b1a8304d8395dcf6479ca61814_000001_15360_annotated.jpg",
+    "num_detections": 0,
+    "detections": []
+  },
+  {
+    "input": "C:\\Users\\Admin\\.gemini\\antigravity\\scratch\\robotics-nav-perception\\data\\processed\\yolo_dataset\\images\\test\\rw_boston_2d8e13b1a8304d8395dcf6479ca61814_000003_18300.jpg",
+    "output": "C:\\Users\\Admin\\.gemini\\antigravity\\scratch\\robotics-nav-perception\\results\\distance\\rw_boston_2d8e13b1a8304d8395dcf6479ca61814_000003_18300_annotated.jpg",
+    "num_detections": 1,
+    "detections": [
+      {
+        "class": "cone",
+        "confidence": 0.5244,
+        "bbox_xyxy": [
+          1363.54,
+          721.42,
+          1394.2,
+          772.01
+        ],
+        "distance_m": 5.29,
+        "pinhole_m": 16.06,
+        "ground_plane_m": 5.22,
+        "lateral_x_m": 1.94,
+        "method": "fused_inverse_variance",
+        "truncated": false
+      }
+    ]
+  },
+  {
+    "input": "C:\\Users\\Admin\\.gemini\\antigravity\\scratch\\robotics-nav-perception\\data\\processed\\yolo_dataset\\images\\test\\rw_boston_2d8e13b1a8304d8395dcf6479ca61814_000006_00600.jpg",
+    "output": "C:\\Users\\Admin\\.gemini\\antigravity\\scratch\\robotics-nav-perception\\results\\distance\\rw_boston_2d8e13b1a8304d8395dcf6479ca61814_000006_00600_annotated.jpg",
+    "num_detections": 4,
+    "detections": [
+      {
+        "class": "barrier",
+        "confidence": 0.7874,
+        "bbox_xyxy": [
+          2.71,
+          774.58,
+          308.37,
+          1039.93
+        ],
+        "distance_m": 2.61,
+        "pinhole_m": 3.49,
+        "ground_plane_m": 2.61,
+        "lateral_x_m": -1.83,
+        "method": "ground_plane_truncated",
+        "truncated": true
+      },
+      {
+        "class": "barrier",
+        "confidence": 0.6702,
+        "bbox_xyxy": [
+          274.97,
+          712.8,
+          367.94,
+          780.95
+        ],
+        "distance_m": 5.17,
+        "pinhole_m": 13.6,
+        "ground_plane_m": 5.05,
+        "lateral_x_m": -2.89,
+        "method": "fused_inverse_variance",
+        "truncated": false
+      },
+      {
+        "class": "cone",
+        "confidence": 0.4213,
+        "bbox_xyxy": [
+          57.05,
+          734.36,
+          89.42,
+          795.02
+        ],
+        "distance_m": 4.89,
+        "pinhole_m": 13.4,
+        "ground_plane_m": 4.81,
+        "lateral_x_m": -3.79,
+        "method": "fused_inverse_variance",
+        "truncated": false
+      },
+      {
+        "class": "barrier",
+        "confidence": 0.4096,
+        "bbox_xyxy": [
+          1066.78,
+          677.59,
+          1101.34,
+          705.43
+        ],
+        "distance_m": 6.96,
+        "pinhole_m": 33.3,
+        "ground_plane_m": 6.93,
+        "lateral_x_m": 0.75,
+        "method": "fused_inverse_variance",
+        "truncated": false
+      }
+    ]
+  },
+  {
+    "input": "C:\\Users\\Admin\\.gemini\\antigravity\\scratch\\robotics-nav-perception\\data\\processed\\yolo_dataset\\images\\test\\coco_train2017_000000009091.jpg",
+    "output": "C:\\Users\\Admin\\.gemini\\antigravity\\scratch\\robotics-nav-perception\\results\\distance\\coco_train2017_000000009091_annotated.jpg",
+    "num_detections": 2,
+    "detections": [
+      {
+        "class": "stop_sign",
+        "confidence": 0.9134,
+        "bbox_xyxy": [
+          138.42,
+          126.66,
+          348.16,
+          383.56
+        ],
+        "distance_m": 2.01,
+        "pinhole_m": 2.01,
+        "ground_plane_m": 9.68,
+        "lateral_x_m": 0.23,
+        "method": "pinhole_elevated",
+        "truncated": false
+      },
+      {
+        "class": "stop_sign",
+        "confidence": 0.5574,
+        "bbox_xyxy": [
+          113.81,
+          311.89,
+          309.0,
+          517.93
+        ],
+        "distance_m": 2.51,
+        "pinhole_m": 2.51,
+        "ground_plane_m": 3.79,
+        "lateral_x_m": -0.03,
+        "method": "pinhole_elevated",
+        "truncated": false
+      }
+    ]
+  },
+  {
+    "input": "C:\\Users\\Admin\\.gemini\\antigravity\\scratch\\robotics-nav-perception\\data\\processed\\yolo_dataset\\images\\test\\coco_train2017_000000015157.jpg",
+    "output": "C:\\Users\\Admin\\.gemini\\antigravity\\scratch\\robotics-nav-perception\\results\\distance\\coco_train2017_000000015157_annotated.jpg",
+    "num_detections": 1,
+    "detections": [
+      {
+        "class": "stop_sign",
+        "confidence": 0.9603,
+        "bbox_xyxy": [
+          79.29,
+          54.71,
+          417.54,
+          384.62
+        ],
+        "distance_m": 1.17,
+        "pinhole_m": 1.17,
+        "ground_plane_m": 3.88,
+        "lateral_x_m": -0.22,
+        "method": "pinhole_elevated",
+        "truncated": false
+      }
+    ]
+  },
+  {
+    "input": "C:\\Users\\Admin\\.gemini\\antigravity\\scratch\\robotics-nav-perception\\data\\processed\\yolo_dataset\\images\\test\\coco_train2017_000000016931.jpg",
+    "output": "C:\\Users\\Admin\\.gemini\\antigravity\\scratch\\robotics-nav-perception\\results\\distance\\coco_train2017_000000016931_annotated.jpg",
+    "num_detections": 1,
+    "detections": [
+      {
+        "class": "stop_sign",
+        "confidence": 0.9233,
+        "bbox_xyxy": [
+          15.71,
+          7.86,
+          176.77,
+          130.11
+        ],
+        "distance_m": 2.27,
+        "pinhole_m": 2.27,
+        "ground_plane_m": null,
+        "lateral_x_m": -1.17,
+        "method": "pinhole_elevated",
+        "truncated": false
+      }
+    ]
+  },
+  {
+    "input": "C:\\Users\\Admin\\.gemini\\antigravity\\scratch\\robotics-nav-perception\\data\\processed\\yolo_dataset\\images\\test\\coco_train2017_000000020904.jpg",
+    "output": "C:\\Users\\Admin\\.gemini\\antigravity\\scratch\\robotics-nav-perception\\results\\distance\\coco_train2017_000000020904_annotated.jpg",
+    "num_detections": 1,
+    "detections": [
+      {
+        "class": "stop_sign",
+        "confidence": 0.9225,
+        "bbox_xyxy": [
+          148.4,
+          404.32,
+          186.87,
+          446.33
+        ],
+        "distance_m": 12.3,
+        "pinhole_m": 12.3,
+        "ground_plane_m": 5.61,
+        "lateral_x_m": -2.22,
+        "method": "pinhole_elevated",
+        "truncated": false
+      }
+    ]
+  },
+  {
+    "input": "C:\\Users\\Admin\\.gemini\\antigravity\\scratch\\robotics-nav-perception\\data\\processed\\yolo_dataset\\images\\test\\bdd_b202cae2-f46c74a6.jpg",
+    "output": "C:\\Users\\Admin\\.gemini\\antigravity\\scratch\\robotics-nav-perception\\results\\distance\\bdd_b202cae2-f46c74a6_annotated.jpg",
+    "num_detections": 0,
+    "detections": []
+  },
+  {
+    "input": "C:\\Users\\Admin\\.gemini\\antigravity\\scratch\\robotics-nav-perception\\data\\processed\\yolo_dataset\\images\\test\\bdd_b28cb5d3-f800ecd2.jpg",
+    "output": "C:\\Users\\Admin\\.gemini\\antigravity\\scratch\\robotics-nav-perception\\results\\distance\\bdd_b28cb5d3-f800ecd2_annotated.jpg",
+    "num_detections": 0,
+    "detections": []
+  },
+  {
+    "input": "C:\\Users\\Admin\\.gemini\\antigravity\\scratch\\robotics-nav-perception\\data\\processed\\yolo_dataset\\images\\test\\bdd_b3b9ee6e-6d2617d1.jpg",
+    "output": "C:\\Users\\Admin\\.gemini\\antigravity\\scratch\\robotics-nav-perception\\results\\distance\\bdd_b3b9ee6e-6d2617d1_annotated.jpg",
+    "num_detections": 0,
+    "detections": []
+  },
+  {
+    "input": "C:\\Users\\Admin\\.gemini\\antigravity\\scratch\\robotics-nav-perception\\data\\processed\\yolo_dataset\\images\\test\\bdd_b3ce9f98-97451163.jpg",
+    "output": "C:\\Users\\Admin\\.gemini\\antigravity\\scratch\\robotics-nav-perception\\results\\distance\\bdd_b3ce9f98-97451163_annotated.jpg",
+    "num_detections": 0,
+    "detections": []
+  }
+]
