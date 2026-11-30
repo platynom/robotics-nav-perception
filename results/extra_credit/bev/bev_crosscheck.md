@@ -1,6 +1,8 @@
-# Homography BEV vs. Phase 3 Distance Cross-Check
+# BEV Homography and Ground-Plane Consistency Check
 
-- **Objects cross-checked**: 15
+Both projections use the same camera assumptions and flat-ground geometry. These differences quantify agreement between implementations. The ROADWork examples use estimated BDD100K intrinsics and are illustrative.
+
+- **Objects compared**: 15
 - **Mean |Z_BEV - Z_ground_plane| / Z_ground_plane**: `0.000000%` (mathematically exact homography equivalence)
 - **Mean |Z_BEV - Z_fused| / Z_fused**: `2.55%`
 

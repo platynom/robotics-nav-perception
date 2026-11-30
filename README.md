@@ -1,6 +1,6 @@
 # Robotics Navigation Perception: Object Detection, Geometric Distance Estimation & Edge Optimization
 
-End-to-end modular perception pipeline for detecting navigation-critical road hazards (**`cone`**, **`barrier`**, **`stop_sign`**), estimating metric camera-to-object distances via monocular pinhole + ground-plane geometry, and optimizing inference for edge CPU deployment via ONNX Runtime static INT8, OpenVINO INT8, and structured channel pruning.
+End-to-end modular perception pipeline for detecting navigation-critical road hazards (**`cone`**, **`barrier`**, **`stop_sign`**), estimating camera-to-object distances via monocular pinhole and ground-plane geometry, and optimizing inference for edge CPU deployment via ONNX Runtime static INT8, OpenVINO INT8, and structured channel pruning.
 
 ---
 
@@ -88,7 +88,7 @@ Starting from COCO-pretrained **YOLO11n** (`2.59M` params, `6.4 GFLOPs`), we tra
 | **Test (Single-Use Eval)** | **0.6328** | **0.4216** | 0.6695 | 0.6112 | **0.6335** | **0.3418** | **0.9232** |
 
 ### Failure-Case Analysis
-On the `test` split (`conf >= 0.25`, `IoU >= 0.50`), there were `176` false positives, `280` false negatives, and only `2` cross-class confusions (`barrier->cone`). Visual inspection ([`results/eval/failure_analysis.md`](results/eval/failure_analysis.md)) shows the primary `barrier` bottleneck is box split/merge ambiguity along interlocking barrier chains (`IoU < 0.50`), heterogeneous fence vs. concrete barrier appearances, and distant `<15 px` objects.
+On the `test` split (`conf >= 0.25`, `IoU >= 0.50`), there were `176` false positives, `280` false negatives, and only `2` cross-class confusions (`barrier->cone`). Barrier AP is lowest because the detector merges or splits boxes along interlocking barriers, misses slender rails, and misses distant barriers under about 15 px at 640 px input. [`Failure analysis`](results/eval/failure_analysis.md)
 
 ![Test Failure Grid](results/eval/failure_grid.png)
 
@@ -113,7 +113,7 @@ On the `test` split (`conf >= 0.25`, `IoU >= 0.50`), there were `176` false posi
    - **Elevated signs (`stop_sign`)**: Because stop signs sit ~2.13 m above the road, `v_bottom` is not on $Y=0$; `pinhole_elevated` is used (falling back to horizontal pinhole width $f_x W_{\text{real}}/w_{\text{px}}$ if vertically clipped).
 
 ### BDD100K Camera Intrinsics Estimation
-BDD100K does not publish camera intrinsics; frames are `1280x720` crowdsourced Nexar dashcam videos (~80° horizontal FOV). Solving $f_x = f_y = 1280 / (2 \tan 40^\circ) \approx 763\text{ px}$ with principal point $(640, 360)$ matches the ~700–800 px initialization used in BDD100K SfM/depth literature, scaled proportionally when evaluating higher-resolution images.
+BDD100K does not publish camera intrinsics; frames are `1280x720` crowdsourced Nexar dashcam videos (~80° horizontal FOV). Solving $f_x = f_y = 1280 / (2 \tan 40^\circ) \approx 763\text{ px}$ with principal point $(640, 360)$ approximates the BDD100K camera. ROADWork and COCO use different cameras without matching calibration. Their distance and BEV annotations are illustrative, and their numerical values should be treated as uncalibrated.
 
 > **Ground-Truth Depth Note**: **No ground-truth metric depth** exists in BDD100K, ROADWork, or COCO. Distance accuracy is verified on exact synthetic projections (`24/24` tests in [`tests/test_distance.py`](tests/test_distance.py): `< 0.5%` pinhole error, `< 2%` ground-plane/fused error) and bounded by perturbation sensitivity below.
 
@@ -149,6 +149,8 @@ Full 75-row table: [`results/distance/sensitivity_table.md`](results/distance/se
 
 ## 5. Edge Optimization & Benchmarks
 
+**Deployment recommendation.** Use **OpenVINO FP32 for CPU** (29.5 FPS measured on Intel Core i7-10750H). Use **TensorRT FP16 as the GPU deployment target**, subject to throughput and accuracy checks on the target GPU. Colab GPU results are **UNAVAILABLE** pending GPU access.
+
 Protocol: **`640x640`**, **`batch=1`**, **`50` warm-up runs**, **`300` timed runs** on `Intel Core i7-10750H (6C/12T)`. Static INT8 quantizations (ONNX QDQ & OpenVINO NNCF) were calibrated on **300 real validation images**.
 
 | Variant | Status | Size (MB) | mAP50-95 | mAP50 | ΔmAP50-95 | CPU Mean / p95 (ms) | CPU FPS | Flag | Notes |
@@ -162,7 +164,7 @@ Protocol: **`640x640`**, **`batch=1`**, **`50` warm-up runs**, **`300` timed run
 | **YOLO11s PyTorch FP32 (Ref)** | OK | 18.42 | — | — | — | 205.86 / 240.32 | 4.9 | OK | Backbone speed/size ref (not fine-tuned) |
 | **YOLO11n TensorRT FP16/INT8** | UNAVAILABLE | — | — | — | — | — | — | OK | GTX 1650 Ti Driver 517.00 (CUDA 11.7 ceiling) incompatible with TRT 10 / CUDA 12; Smart App Control blocks `cu117` |
 
-- **Takeaway**: On CPU edge hardware, **OpenVINO FP32** delivers a lossless **3.0× speedup (`29.5 FPS`)**, while **OpenVINO INT8** reaches real-time **`43.8 FPS` (`22.8 ms`, `3.26 MB`)** at the cost of a `-4.48` mAP50-95 drop (flagged above the 2-mAP threshold). **ONNX Static INT8** keeps accuracy drop to just `-1.25` mAP50-95 (`4.01 MB`).
+- **Takeaway**: On CPU edge hardware, **OpenVINO FP32** delivers a lossless **3.0× speedup (`29.5 FPS`)**, while **OpenVINO INT8** reaches **`43.8 FPS` (`22.8 ms`, `3.26 MB`)** at the cost of a `-4.48` mAP50-95 drop (flagged above the 2-mAP threshold). **ONNX static INT8** reduces the model to `4.01 MB` with a `1.25` point mAP50–95 drop. It runs at `12.9 FPS` compared with `16.5 FPS` for ONNX FP32. The likely contributors are quantize/dequantize overhead at precision boundaries and the i7-10750H's AVX2 instruction set without VNNI. The benchmark measured aggregate latency. [ONNX Runtime quantization notes](https://onnxruntime.ai/docs/performance/model-optimizations/quantization.html#why-am-i-not-seeing-performance-improvements) · [Intel CPU specifications](https://www.intel.com/content/www/us/en/products/sku/201837/intel-core-i710750h-processor-12m-cache-up-to-5-00-ghz/specifications.html)
 
 | Latency & FPS | Accuracy vs. Speed Pareto |
 | :---: | :---: |
@@ -177,11 +179,11 @@ Protocol: **`640x640`**, **`batch=1`**, **`50` warm-up runs**, **`300` timed run
 
 ## 6. Extra Credit
 
-1. **Metric Homography Bird's-Eye View (`src/viz/bev.py`)**: Exact ground-plane homography warping (`[-8m, +8m] × [1.5m, 30m]`, `20 px/m`). Cross-checked across 15 test objects ([`results/extra_credit/bev/bev_crosscheck.md`](results/extra_credit/bev/bev_crosscheck.md)): **`0.000000%` mean difference** vs. Phase 3 `GroundPlaneEstimator` (`4/4` unit tests in `tests/test_bev.py`) and **`2.55%`** vs. `FusedDistanceEstimator`.
+1. **Bird’s-eye-view homography (`src/viz/bev.py`).** The implementation consistency check on 15 objects gave **`0.000000%` mean difference** between the homography and `GroundPlaneEstimator`, which share the same flat-ground geometry. The difference from the fused estimator was **`2.55%`**. These comparisons test agreement between estimators. [BEV consistency check](results/extra_credit/bev/bev_crosscheck.md)
 2. **Cone Tracking (`src/viz/tracking.py`)**: Two-stage ByteTrack-style Hungarian association + sparse Lucas-Kanade optical flow (`cv2.calcOpticalFlowPyrLK`) on a 40-frame continuous Boston ROADWork sequence ([`assets/cone_sequence.mp4`](assets/cone_sequence.mp4) -> [`results/extra_credit/tracking/cone_tracking.mp4`](results/extra_credit/tracking/cone_tracking.mp4)): `63` track IDs, `25.31 px` mean flow displacement, `9.52 FPS`.
 3. **Epipolar Geometry Derivation ([`docs/epipolar_geometry.md`](docs/epipolar_geometry.md))**: Full LaTeX derivation of $E = [\mathbf{t}]_\times R$, $F = K_R^{-T} E K_L^{-1}$, rectification, $Z = fB/d$, and quadratic stereo depth error $\sigma_Z \approx \frac{Z^2}{fB}\sigma_d$.
 
-| Metric BEV Cross-Check | ByteTrack + LK Optical Flow | Stereo Epipolar Diagram |
+| BEV Consistency Check | ByteTrack + LK Optical Flow | Stereo Epipolar Diagram |
 | :---: | :---: | :---: |
 | ![BEV](results/extra_credit/bev/bev_00_rw_boston_2bdb5a72602342a5991b402beb8b7ab4_000000_23160.jpg) | ![Tracking](results/extra_credit/tracking/tracking_keyframes.png) | ![Epipolar](results/extra_credit/epipolar_diagram.png) |
 
@@ -190,9 +192,9 @@ Protocol: **`640x640`**, **`batch=1`**, **`50` warm-up runs**, **`300` timed run
 ## 7. Honest Limitations
 - **No ground-truth metric depth** in BDD100K, ROADWork, or COCO; accuracy is verified synthetically and via analytical sensitivity bounds.
 - **Monocular scale & flat-ground assumptions**: Non-standard cone heights (e.g., 18-in vs 28-in cones or 42-in tubular markers), steep road grades, or vehicle pitch oscillations directly bias $Z_{\text{pin}}$ and $Z_{\text{gp}}$.
-- **Uncalibrated mixed-source intrinsics**: Focal length (`763 px` at `1280x720`) is an HFOV estimate for Nexar/BDD100K dashcams scaled proportionally across ROADWork and COCO images.
+- **Mixed-source camera calibration.** The BDD100K-derived focal-length estimate does not calibrate the ROADWork and COCO cameras. Treat their annotations as illustrations.
 - **Cross-dataset annotation gap**: ROADWork frames occasionally contain unannotated distant stop signs because ROADWork only labels work-zone categories.
-- **GPU/TensorRT unavailable on host**: GTX 1650 Ti Driver `517.00` caps CUDA at `11.7` while Windows Smart App Control blocks unsigned `torch==2.0.1+cu117` DLLs; updating the NVIDIA driver (`>= 550`) unlocks GPU CUDA & TensorRT without code changes (`device: "0"` in `configs/train.yaml`).
+- **GPU/TensorRT unavailable on the local host.** The GTX 1650 Ti driver exposes CUDA `11.7`, and Windows Smart App Control blocked the tested CUDA PyTorch DLLs. GPU results require the separate Colab benchmark.
 
 ---
 
@@ -206,6 +208,6 @@ make eval       # Single-use test evaluation & failure-case analysis
 make infer      # Run detector + distance estimation on assets/sample_road.jpg -> results/infer/
 make benchmark  # Export ONNX/OpenVINO INT8, prune + fine-tune, run 300-run benchmarks & plots
 make extra      # Run BEV homography, cone tracking, and epipolar figure generation
-make test       # Run all 37 pytest unit tests
+make test       # Run the pytest suite
 make lint       # Run ruff check .
 ```

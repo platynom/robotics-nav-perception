@@ -6,6 +6,8 @@ Manual validation: Measure and photograph the targets at 2/4/6 m, then run scrip
 
 # Project Status
 
+Documentation: clarified the camera assumptions, BEV consistency result, ONNX INT8 latency and deployment recommendations. TensorRT FP16 awaits GPU accuracy and throughput measurements.
+
 Phone validation: added the calibrated photo CLI and camera template. A synthetic regression test verifies pinhole, ground-plane and fused distance, coverage, and error aggregation.
 
 ## Hardware Profile
