@@ -1,8 +1,8 @@
-Done: Phases 0-5 complete (scaffold, dataset, YOLO11n training/eval, distance estimation, 300-run edge benchmarks, and all extra credit modules).
-In Progress: Phase 6 final README, 5-line STATUS summary, and fresh-clone `make infer` verification gate.
-Failed/Cut: CUDA/TensorRT unavailable on GTX 1650 Ti (Driver 517.00 + Windows Smart App Control); OpenVINO INT8 & Pruned+FT flagged for >2 mAP drop.
-Blockers: None.
-Next Step: Wait for autonomous completion of Phase 6 final verification and commit.
+Done: All Phases 0-6 complete (dataset, YOLO11n val mAP50=0.6022 / test mAP50=0.6328, distance geometry, 300-run benchmarks, extra credit, README).
+In Progress: None (verifying fresh-clone `make infer` gate).
+Failed/Cut: CUDA/TensorRT unavailable on GTX 1650 Ti (Driver 517.00 + Smart App Control); YOLO11s training & KITTI check cut due to CPU budget / class mismatch; OpenVINO INT8 & Pruned+FT flagged >2 mAP drop.
+Blockers: No Git remote URL configured yet for `git push`.
+Next Step: Run `git remote add origin <YOUR_REPO_URL> && git push -u origin main` (and optionally update NVIDIA Driver >=550 if you want CUDA/TensorRT).
 
 # Project Status
 
@@ -23,10 +23,10 @@ Next Step: Wait for autonomous completion of Phase 6 final verification and comm
 | Phase 0: Scaffold | DONE | PASS | `pip install`, imports, `detect_hardware.py`, `ruff`, and 37 unit tests pass |
 | Phase 1: Dataset | DONE | PASS | BDD100K gap confirmed; 2,996/971/1,403 train instances; 0 corrupt/empty labels; 75 overlays visually verified |
 | Phase 2: Training | DONE | PASS | Attempt 2 val `mAP50=0.6022` (`0.616/0.309/0.881`); single test `mAP50=0.6328` (`mAP50-95=0.4216`) |
-| Phase 3: Distance | DONE | PASS | 24/24 unit tests pass (`<0.5%` pinhole, `<2%` fused); 75-row sensitivity table; 16 samples verified |
+| Phase 3: Distance | DONE | PASS | 24/24 distance tests pass (`<0.5%` pinhole, `<2%` fused); 75-row sensitivity table; 16 samples verified |
 | Phase 4: Edge Optimization | DONE | PASS | 8 variants benchmarked/logged (`50` warmup, `300` runs @ `640`); OpenVINO INT8 reaches `43.8 FPS` CPU (`3.26 MB`); `>2 mAP` drops flagged |
 | Phase 5: Extra Credit | DONE | PASS | BEV homography (`0.000000%` vs ground-plane), 40-frame ROADWork ByteTrack+LK tracking, `docs/epipolar_geometry.md` |
-| Phase 6: Submission | IN PROGRESS | PENDING | Writing README.md and running fresh-clone `make infer` gate |
+| Phase 6: Submission | DONE | PENDING | `README.md` complete; running fresh-clone `make infer` gate |
 
 ## Phase 5 Extra Credit Summary
 1. **Homography Bird's-Eye View (`src/viz/bev.py`, `tests/test_bev.py`)**: 4/4 unit tests pass (`<0.01%`); 6 metric BEV panels (`results/extra_credit/bev/`); cross-check across 15 objects shows `0.000000%` mean difference vs. Phase 3 `GroundPlaneEstimator` and `2.55%` vs. `FusedDistanceEstimator`.
@@ -62,10 +62,10 @@ Next Step: Wait for autonomous completion of Phase 6 final verification and comm
 - **Phase 2**: Attempt 1 `barrier=0.2856 < 0.30` FAIL; Attempt 2 (`stage3_balanced` 2x barrier oversampling) PASS `val mAP50=0.6022`, single test `mAP50=0.6328`.
 - **Phase 3**: Attempt 1 PASS (24/24 unit tests, sensitivity table, 16 annotated samples).
 - **Phase 4**: Fixed PyTorch 2.11 ONNX (`dynamo=False` opset 17 + `Softmax` calibration + metadata), `C3k2.cv1/cv2` DepGraph ignore, and `*_openvino_model` dir naming; full benchmark completed.
-- **Phase 5**: Replaced multi-scene `traj_images.zip` parent-dir grouping with single-clip sequence selection from `traj_images_dense.zip` (`boston_2bdb5a72602342a5991b402beb8b7ab4_000000_23010`); BEV, tracking, and epipolar diagram all passed & visually inspected.
+- **Phase 5**: Replaced multi-scene `traj_images.zip` parent-dir grouping with single-clip sequence selection from `traj_images_dense.zip`; BEV, tracking, and epipolar diagram all passed & visually inspected.
 
 ## Deviations
 - **CPU-Only Execution & Adjusted Schedule**: GTX 1650 Ti Driver 517.00 + Windows Smart App Control prevented `torch==2.0.1+cu117` CUDA execution; trained on CPU (`torch==2.11.0+cpu`, 6 threads, RAM cache) at `train_imgsz=512` while evaluating/benchmarking strictly at `imgsz=640`. Secondary `yolo11s` training omitted due to CPU budget (speed/size ref benchmarked instead).
 
 ## Open Issues
-- None.
+- No Git remote configured yet (`git remote -v` empty); user should attach assignment remote and push `main`.

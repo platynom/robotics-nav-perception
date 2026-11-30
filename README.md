@@ -1,9 +1,198 @@
-# Robotics Navigation Perception: Object Detection, Distance Estimation & Edge Optimization
+# Robotics Navigation Perception: Object Detection, Geometric Distance Estimation & Edge Optimization
 
-> Scaffold initialized in Phase 0. Full documentation, benchmark tables, and visual results will be populated upon completion of Phases 1–6.
+End-to-end modular perception pipeline for detecting navigation-critical road hazards (**`cone`**, **`barrier`**, **`stop_sign`**), estimating metric camera-to-object distances via monocular pinhole + ground-plane geometry, and optimizing inference for edge CPU deployment via ONNX Runtime static INT8, OpenVINO INT8, and structured channel pruning.
 
-## Quickstart
+---
+
+## 1. Repository Architecture
+
+```text
+robotics-nav-perception/
+├── configs/                 # All paths, thresholds, camera intrinsics, and hyperparameters (YAML only)
+│   ├── dataset.yaml         # Class map, data sources, filtering, stratified 80/10/10 split
+│   ├── train.yaml           # Two-stage freeze/unfreeze + balanced continuation schedule, road augmentations
+│   ├── distance.yaml        # BDD100K intrinsics, extrinsics, cited object heights, fusion & sensitivity
+│   ├── optimize.yaml        # 640px batch=1 benchmark settings, 300-image INT8 calibration, pruning config
+│   └── extra_credit.yaml    # BEV metric grid, ByteTrack+LK tracking, stereo epipolar parameters
+├── src/
+│   ├── config.py            # Repository-relative YAML loader
+│   ├── data/                # BDD100K schema audit, ROADWork/COCO/BDD100K ETL, label verification
+│   ├── models/              # Two-stage YOLO11 trainer, single-use test evaluator, `Class, X.Xm` inferencer
+│   ├── distance/            # Pinhole + Ground-Plane + Inverse-Variance Fused estimator & sensitivity table
+│   ├── optimize/            # ONNX/OpenVINO INT8 quantization, torch-pruning + fine-tune, 300-run benchmarker
+│   └── viz/                 # Annotation renderer, BEV homography, ByteTrack+LK optical flow, epipolar plot
+├── scripts/                 # CLI entrypoints wired to Makefile targets
+├── tests/                   # 37 unit tests (distance projections, label schema, BEV homography)
+├── docs/epipolar_geometry.md# Stereo epipolar geometry & Z = f*B/d derivation
+├── assets/                  # Sample road image & 40-frame ROADWork sequence for out-of-the-box demos
+├── weights/yolo11n_best.pt  # Final trained YOLO11n weights (5.18 MB)
+└── results/                 # Reproducible outputs, audit grids, eval plots, sensitivity & benchmark tables
+```
+
+---
+
+## 2. Dataset Rationale & BDD100K Schema Audit
+
+### BDD100K Label Schema Gap
+Programmatic auditing of `dgural/bdd100k` (`samples.json`, 10,000 validation frames — see [`results/label_check/bdd100k_schema_audit.json`](results/label_check/bdd100k_schema_audit.json)) confirmed **13 unique labels**: `car` (102,837), `traffic sign` (34,724), `traffic light` (26,884), `pedestrian` (13,425), `truck` (4,243), `bus` (1,660), `bicycle` (1,039), `rider` (658), `motorcycle` (460), `other vehicle` (85), `train` (15), `trailer` (2), and `other person` (1).
+
+- **`cone`: 0** instances
+- **`barrier`: 0** instances
+- **`stop_sign`: 0** instances (regulatory signs are collapsed into generic `traffic sign`)
+
+Because BDD100K contains **none** of the target classes, we assembled a clean, license-compatible multi-source dataset and used **260 BDD100K frames strictly excluding `traffic sign` annotations** (`1,789` eligible frames) as **hard negatives** so unannotated stop signs are never treated as background.
+
+### Source Comparison
+| Source | Target Classes | License | Access & Format | Decision |
+| --- | --- | --- | --- | --- |
+| **CMU ROADWork (ICCV 2025)** | `Cone` (20,254), `Barrier` (4,137) | ODC-By v1.0 | Ungated HF + COCO JSON + sequence IDs | **Selected** (`cone`, `barrier`; native tight 2D boxes) |
+| **COCO 2017** | `stop sign` (cat_id 13) | CC-BY 4.0 | Ungated official URL + COCO JSON | **Selected** (`stop_sign`) |
+| **BDD100K (`dgural/bdd100k`)** | 0 target classes | BSD | Ungated 1280x720 dashcam frames | **Selected** for hard negatives (excluding `traffic sign`) |
+| Open Images V7 | `Stop sign` only | CC-BY 4.0 | Boxable CSV lacks `cone` and `barrier` | Rejected for `cone`/`barrier` |
+| Roboflow Universe | Mixed roadwork | Varies | Auth/API key required; mixed label quality | Rejected (auth barrier + inconsistent labels) |
+| nuScenes | `traffic_cone`, `barrier` | Non-commercial | Account-gated; 3D-to-2D projected boxes | Rejected (auth barrier + looser projected 2D boxes) |
+
+### Deduplication & Sequence-Grouped 80/10/10 Split
+All candidate images were filtered (`bbox >= 12x12 px`, `area >= 144 px^2`), deduplicated using **SHA-256** + **64-bit perceptual dHash (Hamming <= 4)** (`10` near-duplicates removed), and split `80/10/10` grouped by ROADWork video sequence ID so adjacent frames never leak across splits:
+
+| Split | Total Images | Labeled Images | Hard Negatives (BDD100K) | `cone` | `barrier` | `stop_sign` |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `train` | 2,440 | 2,232 | 208 | 2,996 | 971 | 1,403 |
+| `val` | 305 | 279 | 26 | 378 | 156 | 176 |
+| `test` | 305 | 279 | 26 | 341 | 194 | 164 |
+| **Total** | **3,050** | **2,790** | **260** | **3,715** | **1,321** | **1,743** |
+
+Zero empty label files, zero corrupt label files, and zero corrupt images. Random 25-sample visual inspection grids:
+
+| Cones (`25` samples) | Barriers (`25` samples) | Stop Signs (`25` samples) |
+| :---: | :---: | :---: |
+| ![Cone overlays](results/label_check/grid_cone.png) | ![Barrier overlays](results/label_check/grid_barrier.png) | ![Stop Sign overlays](results/label_check/grid_stop_sign.png) |
+
+---
+
+## 3. Detection Method & Results
+
+### Two-Stage Transfer Learning (+ Class-Balanced Continuation)
+Starting from COCO-pretrained **YOLO11n** (`2.59M` params, `6.4 GFLOPs`), we trained with road-appropriate augmentations (`flipud=0.0` so road objects are never inverted, `fliplr=0.5`, mild `degrees=5.0`, HSV lighting shifts, and `mosaic=0.8` closed in final epochs):
+1. **Stage 1 (Frozen Backbone, 4 epochs)**: `freeze=10` (backbone layers 0–9 frozen), `AdamW`, `lr0=0.005`, cosine schedule.
+2. **Stage 2 (Unfrozen Fine-Tuning, 8 epochs)**: `freeze=0`, `lr0=0.001`, early stopping (`patience=4`).
+3. **Stage 3 (Class-Balanced Continuation, 6 epochs)**: Attempt 1 reached `val mAP50=0.5882` overall (`cone=0.5975`, `stop_sign=0.8815`), with `barrier=0.2856` just below the `0.30` per-class gate due to a 3:1 train-image imbalance (`454/2,440` images contained barriers). Repeating barrier-containing training images 2× in `train_balanced.txt` (leaving `val` and `test` untouched) raised `barrier` past the gate.
+
+*(Note: Training used `512px` on CPU (`Intel i7-10750H`, 6 threads, RAM cache) due to Windows Smart App Control blocking `torch==2.0.1+cu117` under NVIDIA Driver 517.00; all validation, single-use test evaluation, inference, and benchmarks were run at `640x640`.)*
+
+### Validation & Single-Use Test Metrics (`640x640`)
+| Split / Stage | Overall mAP50 | Overall mAP50-95 | Precision | Recall | `cone` AP50 | `barrier` AP50 | `stop_sign` AP50 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Val (Stage 1+2) | 0.5882 | 0.3818 | 0.6707 | 0.5615 | 0.5975 | 0.2856 | 0.8815 |
+| Val (Final +Balanced) | **0.6022** | **0.3904** | 0.7124 | 0.5704 | **0.6160** | **0.3093** | **0.8812** |
+| **Test (Single-Use Eval)** | **0.6328** | **0.4216** | 0.6695 | 0.6112 | **0.6335** | **0.3418** | **0.9232** |
+
+### Failure-Case Analysis
+On the `test` split (`conf >= 0.25`, `IoU >= 0.50`), there were `176` false positives, `280` false negatives, and only `2` cross-class confusions (`barrier->cone`). Visual inspection ([`results/eval/failure_analysis.md`](results/eval/failure_analysis.md)) shows the primary `barrier` bottleneck is box split/merge ambiguity along interlocking barrier chains (`IoU < 0.50`), heterogeneous fence vs. concrete barrier appearances, and distant `<15 px` objects.
+
+![Test Failure Grid](results/eval/failure_grid.png)
+
+---
+
+## 4. Geometric Distance Estimation
+
+### Unified Two-Model Geometry (`src/distance/estimator.py`)
+1. **Pinhole Size Model**:
+   $$Z_{\text{pin}} = \frac{f_y \cdot H_{\text{real}}}{h_{\text{px}}}$$
+   with per-class physical heights in [`configs/distance.yaml`](configs/distance.yaml):
+   - `cone`: **`0.71 m`** — 28-in standard highway cone (FHWA MUTCD 11th Ed., Section 6K.02)
+   - `barrier`: **`0.81 m`** — 32-in New Jersey / F-shape barrier (AASHTO Roadside Design Guide / FHWA MUTCD)
+   - `stop_sign`: **`0.762 m`** — 30-in octagonal stop sign face (FHWA MUTCD Section 2B.03 Table 2B-1; elevated ~2.13 m on a post)
+
+2. **Ground-Plane Projection Model**:
+   $$Z_{\text{gp}} = \frac{h_c}{\tan\!\left(\theta + \arctan\!\left(\frac{v_{\text{bottom}} - c_y}{f_y}\right)\right)}$$
+   with nominal sedan dashcam mount $h_c = 1.25\,\text{m}$ and downward pitch $\theta = 0.035\,\text{rad}$ ($\approx 2.0^\circ$), guarded near the horizon ($\alpha \le 0.01\,\text{rad}$).
+
+3. **Fusion & Truncation Policy**:
+   - **Ground-contact classes (`cone`, `barrier`)**: When not bottom-clipped and valid, if top/left/right truncated (`margin <= 4 px`), use **ground-plane alone** (`ground_plane_truncated`). Otherwise fuse via analytical pixel-uncertainty inverse-variance weighting (`fused_inverse_variance`) where $\sigma_{\text{pin}} \propto Z_{\text{pin}}/h_{\text{px}}$ and $\sigma_{\text{gp}} \propto (Z_{\text{gp}}^2 + h_c^2)/(h_c f_y)$.
+   - **Elevated signs (`stop_sign`)**: Because stop signs sit ~2.13 m above the road, `v_bottom` is not on $Y=0$; `pinhole_elevated` is used (falling back to horizontal pinhole width $f_x W_{\text{real}}/w_{\text{px}}$ if vertically clipped).
+
+### BDD100K Camera Intrinsics Estimation
+BDD100K does not publish camera intrinsics; frames are `1280x720` crowdsourced Nexar dashcam videos (~80° horizontal FOV). Solving $f_x = f_y = 1280 / (2 \tan 40^\circ) \approx 763\text{ px}$ with principal point $(640, 360)$ matches the ~700–800 px initialization used in BDD100K SfM/depth literature, scaled proportionally when evaluating higher-resolution images.
+
+> **Ground-Truth Depth Note**: **No ground-truth metric depth** exists in BDD100K, ROADWork, or COCO. Distance accuracy is verified on exact synthetic projections (`24/24` tests in [`tests/test_distance.py`](tests/test_distance.py): `< 0.5%` pinhole error, `< 2%` ground-plane/fused error) and bounded by perturbation sensitivity below.
+
+### Sensitivity Table Excerpt (`±10%` Focal Length & `±5 px` Box Error at 1280x720)
+Full 75-row table: [`results/distance/sensitivity_table.md`](results/distance/sensitivity_table.md).
+
+| Class | True $Z$ (m) | Nominal Fused | `focal -10%` | `focal +10%` | `bbox -5 px` | `bbox +5 px` |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `cone` | 5.0 | 5.02 m (+0.4%) | 4.56 m (-8.9%) | 5.47 m (+9.5%) | 5.19 m (+3.9%) | 4.86 m (-2.9%) |
+| `cone` | 20.0 | 20.01 m (+0.1%) | 18.67 m (-6.7%) | 21.18 m (+5.9%) | 22.93 m (+14.6%) | 17.62 m (-11.9%) |
+| `barrier` | 10.0 | 10.02 m (+0.2%) | 9.16 m (-8.4%) | 10.83 m (+8.3%) | 10.70 m (+7.0%) | 9.41 m (-5.9%) |
+| `stop_sign` | 10.0 | 10.00 m (0.0%) | 9.00 m (-10.0%) | 11.00 m (+10.0%) | 10.94 m (+9.4%) | 9.21 m (-7.9%) |
+
+### Sample Distance Annotations (`results/distance/`)
+| Multi-Cone Scene | Truncated Barrier + Cone | Stop Sign |
+| :---: | :---: | :---: |
+| ![Cone distances](results/distance/rw_boston_2bdb5a72602342a5991b402beb8b7ab4_000000_23160_annotated.jpg) | ![Barrier distances](results/distance/rw_boston_2d8e13b1a8304d8395dcf6479ca61814_000006_00600_annotated.jpg) | ![Stop sign distances](results/distance/coco_train2017_000000009091_annotated.jpg) |
+
+---
+
+## 5. Edge Optimization & Benchmarks
+
+Protocol: **`640x640`**, **`batch=1`**, **`50` warm-up runs**, **`300` timed runs** on `Intel Core i7-10750H (6C/12T)`. Static INT8 quantizations (ONNX QDQ & OpenVINO NNCF) were calibrated on **300 real validation images**.
+
+| Variant | Status | Size (MB) | mAP50-95 | mAP50 | ΔmAP50-95 | CPU Mean / p95 (ms) | CPU FPS | Flag | Notes |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- |
+| **YOLO11n PyTorch FP32** | OK | 5.18 | 0.3904 | 0.6022 | +0.0000 | 101.67 / 124.03 | 9.8 | OK | Baseline |
+| **YOLO11n ONNX FP32** | OK | 9.93 | 0.3916 | 0.5996 | +0.0012 | 60.61 / 66.59 | 16.5 | OK | ORT CPUExecutionProvider (1.68x speedup) |
+| **YOLO11n ONNX INT8 (Static)** | OK | 4.01 | 0.3779 | 0.5843 | -0.0125 | 77.23 / 83.40 | 12.9 | OK | QDQ MinMax, 300 val imgs (`Detect` head FP32) |
+| **YOLO11n OpenVINO FP32** | OK | 10.25 | 0.3916 | 0.5996 | +0.0012 | 33.86 / 45.78 | **29.5** | OK | **3.0x speedup with 0 accuracy loss** |
+| **YOLO11n OpenVINO INT8** | OK | **3.26** | 0.3456 | 0.5646 | -0.0448 | **22.82 / 31.47** | **43.8** | **DROP > 2 mAP** | NNCF MIXED, 300 val imgs (**4.45x speedup**) |
+| **YOLO11n Pruned + FT** | OK | 4.30 | 0.3509 | 0.5486 | -0.0395 | 84.76 / 100.54 | 11.8 | **DROP > 2 mAP** | -18.35% params (`5.35` vs `6.38` GFLOPs) |
+| **YOLO11s PyTorch FP32 (Ref)** | OK | 18.42 | — | — | — | 205.86 / 240.32 | 4.9 | OK | Backbone speed/size ref (not fine-tuned) |
+| **YOLO11n TensorRT FP16/INT8** | UNAVAILABLE | — | — | — | — | — | — | OK | GTX 1650 Ti Driver 517.00 (CUDA 11.7 ceiling) incompatible with TRT 10 / CUDA 12; Smart App Control blocks `cu117` |
+
+- **Takeaway**: On CPU edge hardware, **OpenVINO FP32** delivers a lossless **3.0× speedup (`29.5 FPS`)**, while **OpenVINO INT8** reaches real-time **`43.8 FPS` (`22.8 ms`, `3.26 MB`)** at the cost of a `-4.48` mAP50-95 drop (flagged above the 2-mAP threshold). **ONNX Static INT8** keeps accuracy drop to just `-1.25` mAP50-95 (`4.01 MB`).
+
+| Latency & FPS | Accuracy vs. Speed Pareto |
+| :---: | :---: |
+| ![Throughput comparison](results/benchmark/latency_fps_comparison.png) | ![Pareto plot](results/benchmark/pareto_map_vs_fps.png) |
+
+### Before vs. After Optimization Samples (`results/benchmark/before_after/`)
+| Roadwork Cones & Barrier | Stop Sign |
+| :---: | :---: |
+| ![Before/after roadwork](results/benchmark/before_after/compare_06_rw_boston_10cb4a5e9c0740c8a6ff092bae0d4873_000000_11670.jpg) | ![Before/after stop sign](results/benchmark/before_after/compare_00_coco_train2017_000000005669.jpg) |
+
+---
+
+## 6. Extra Credit
+
+1. **Metric Homography Bird's-Eye View (`src/viz/bev.py`)**: Exact ground-plane homography warping (`[-8m, +8m] × [1.5m, 30m]`, `20 px/m`). Cross-checked across 15 test objects ([`results/extra_credit/bev/bev_crosscheck.md`](results/extra_credit/bev/bev_crosscheck.md)): **`0.000000%` mean difference** vs. Phase 3 `GroundPlaneEstimator` (`4/4` unit tests in `tests/test_bev.py`) and **`2.55%`** vs. `FusedDistanceEstimator`.
+2. **Cone Tracking (`src/viz/tracking.py`)**: Two-stage ByteTrack-style Hungarian association + sparse Lucas-Kanade optical flow (`cv2.calcOpticalFlowPyrLK`) on a 40-frame continuous Boston ROADWork sequence ([`assets/cone_sequence.mp4`](assets/cone_sequence.mp4) -> [`results/extra_credit/tracking/cone_tracking.mp4`](results/extra_credit/tracking/cone_tracking.mp4)): `63` track IDs, `25.31 px` mean flow displacement, `9.52 FPS`.
+3. **Epipolar Geometry Derivation ([`docs/epipolar_geometry.md`](docs/epipolar_geometry.md))**: Full LaTeX derivation of $E = [\mathbf{t}]_\times R$, $F = K_R^{-T} E K_L^{-1}$, rectification, $Z = fB/d$, and quadratic stereo depth error $\sigma_Z \approx \frac{Z^2}{fB}\sigma_d$.
+
+| Metric BEV Cross-Check | ByteTrack + LK Optical Flow | Stereo Epipolar Diagram |
+| :---: | :---: | :---: |
+| ![BEV](results/extra_credit/bev/bev_00_rw_boston_2bdb5a72602342a5991b402beb8b7ab4_000000_23160.jpg) | ![Tracking](results/extra_credit/tracking/tracking_keyframes.png) | ![Epipolar](results/extra_credit/epipolar_diagram.png) |
+
+---
+
+## 7. Honest Limitations
+- **No ground-truth metric depth** in BDD100K, ROADWork, or COCO; accuracy is verified synthetically and via analytical sensitivity bounds.
+- **Monocular scale & flat-ground assumptions**: Non-standard cone heights (e.g., 18-in vs 28-in cones or 42-in tubular markers), steep road grades, or vehicle pitch oscillations directly bias $Z_{\text{pin}}$ and $Z_{\text{gp}}$.
+- **Uncalibrated mixed-source intrinsics**: Focal length (`763 px` at `1280x720`) is an HFOV estimate for Nexar/BDD100K dashcams scaled proportionally across ROADWork and COCO images.
+- **Cross-dataset annotation gap**: ROADWork frames occasionally contain unannotated distant stop signs because ROADWork only labels work-zone categories.
+- **GPU/TensorRT unavailable on host**: GTX 1650 Ti Driver `517.00` caps CUDA at `11.7` while Windows Smart App Control blocks unsigned `torch==2.0.1+cu117` DLLs; updating the NVIDIA driver (`>= 550`) unlocks GPU CUDA & TensorRT without code changes (`device: "0"` in `configs/train.yaml`).
+
+---
+
+## 8. Reproduction Commands
+
 ```bash
-make setup
-make infer
+make setup      # Install dependencies from requirements.txt
+make data       # Audit BDD100K, download ROADWork + COCO + BDD100K hard negatives, split & verify
+make train      # Two-stage + balanced continuation YOLO11n training
+make eval       # Single-use test evaluation & failure-case analysis
+make infer      # Run detector + distance estimation on assets/sample_road.jpg -> results/infer/
+make benchmark  # Export ONNX/OpenVINO INT8, prune + fine-tune, run 300-run benchmarks & plots
+make extra      # Run BEV homography, cone tracking, and epipolar figure generation
+make test       # Run all 37 pytest unit tests
+make lint       # Run ruff check .
 ```
