@@ -1,5 +1,5 @@
-Done: All Phases 0-6 complete (dataset, YOLO11n val mAP50=0.6022 / test mAP50=0.6328, distance geometry, 300-run benchmarks, extra credit, README).
-In Progress: None (verifying fresh-clone `make infer` gate).
+Done: All Phases 0-6 complete and passed (dataset, YOLO11n val mAP50=0.6022 / test mAP50=0.6328, distance geometry, 300-run benchmarks, extra credit, README, fresh-clone `make infer`).
+In Progress: None.
 Failed/Cut: CUDA/TensorRT unavailable on GTX 1650 Ti (Driver 517.00 + Smart App Control); YOLO11s training & KITTI check cut due to CPU budget / class mismatch; OpenVINO INT8 & Pruned+FT flagged >2 mAP drop.
 Blockers: No Git remote URL configured yet for `git push`.
 Next Step: Run `git remote add origin <YOUR_REPO_URL> && git push -u origin main` (and optionally update NVIDIA Driver >=550 if you want CUDA/TensorRT).
@@ -26,7 +26,7 @@ Next Step: Run `git remote add origin <YOUR_REPO_URL> && git push -u origin main
 | Phase 3: Distance | DONE | PASS | 24/24 distance tests pass (`<0.5%` pinhole, `<2%` fused); 75-row sensitivity table; 16 samples verified |
 | Phase 4: Edge Optimization | DONE | PASS | 8 variants benchmarked/logged (`50` warmup, `300` runs @ `640`); OpenVINO INT8 reaches `43.8 FPS` CPU (`3.26 MB`); `>2 mAP` drops flagged |
 | Phase 5: Extra Credit | DONE | PASS | BEV homography (`0.000000%` vs ground-plane), 40-frame ROADWork ByteTrack+LK tracking, `docs/epipolar_geometry.md` |
-| Phase 6: Submission | DONE | PENDING | `README.md` complete; running fresh-clone `make infer` gate |
+| Phase 6: Submission | DONE | PASS | `README.md` complete; fresh-clone `make infer` verified (3 detections: `Cone, 6.5m`, `Barrier, 7.2m`, `Barrier, 14.0m`) |
 
 ## Phase 5 Extra Credit Summary
 1. **Homography Bird's-Eye View (`src/viz/bev.py`, `tests/test_bev.py`)**: 4/4 unit tests pass (`<0.01%`); 6 metric BEV panels (`results/extra_credit/bev/`); cross-check across 15 objects shows `0.000000%` mean difference vs. Phase 3 `GroundPlaneEstimator` and `2.55%` vs. `FusedDistanceEstimator`.
