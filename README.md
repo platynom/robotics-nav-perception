@@ -117,6 +117,19 @@ BDD100K does not publish camera intrinsics; frames are `1280x720` crowdsourced N
 
 > **Ground-Truth Depth Note**: **No ground-truth metric depth** exists in BDD100K, ROADWork, or COCO. Distance accuracy is verified on exact synthetic projections (`24/24` tests in [`tests/test_distance.py`](tests/test_distance.py): `< 0.5%` pinhole error, `< 2%` ground-plane/fused error) and bounded by perturbation sensitivity below.
 
+### Validate with six measured phone photos
+
+1. Mount the phone on level ground. Keep the same lens, zoom, orientation and resolution used for calibration. Fill in the camera matrix, the lens height in meters and the downward pitch in radians in a copy of [`configs/camera_phone_template.yaml`](configs/camera_phone_template.yaml).
+2. Use a cone and a barrier of the dimensions in `configs/distance.yaml`, or update that geometry file with your objects' measured dimensions. Put one target at a time straight ahead on flat ground. Measure the horizontal distance from the point below the lens to the target base and capture each target at 2, 4 and 6 m.
+3. Keep the targets fully in frame. Save the six photos as `cone_2.jpg`, `cone_4.jpg`, `cone_6.jpg`, `barrier_2.jpg`, `barrier_4.jpg`, and `barrier_6.jpg`.
+4. From the repository root, run:
+
+```bash
+python scripts/validate_distance.py path/to/photos path/to/camera_phone.yaml
+```
+
+The tool uses the highest-confidence detection of the class named in each photo. It reports mean absolute error (MAE), median absolute percentage error, and the number of photos each estimator could score. Ground-plane readings require a visible ground contact point. Phone-photo error is UNAVAILABLE until the six measured images are collected.
+
 ### Sensitivity Table Excerpt (`±10%` Focal Length & `±5 px` Box Error at 1280x720)
 Full 75-row table: [`results/distance/sensitivity_table.md`](results/distance/sensitivity_table.md).
 

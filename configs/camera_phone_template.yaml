@@ -1,0 +1,10 @@
+# Fill in the calibration for the lens, orientation and resolution used for the photos.
+fx: null              # Horizontal focal length in pixels
+fy: null              # Vertical focal length in pixels
+cx: null              # Principal point x in pixels
+cy: null              # Principal point y in pixels
+height: null          # Camera lens height above the ground in meters
+pitch: null           # Downward camera pitch in radians (0 for level)
+# Optional calibration reference resolution. Omit both if photos use that resolution.
+# width_px: 1920
+# height_px: 1080
