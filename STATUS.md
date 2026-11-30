@@ -1,12 +1,12 @@
 Baseline: YOLO11n val mAP50/mAP50–95 is 0.6022/0.3904. New mAP is UNAVAILABLE because the A100 allocation failed.
 GPU FPS: UNAVAILABLE. T4 and L4 allocation returned HTTP 503. OpenVINO FP32 reached 29.5 FPS on the i7-10750H.
-Submission: Ruff and 38 tests pass. Fresh-clone make infer produced five detections on the generated demo. No tracked file exceeds 50 MB.
+Submission: Ruff and 38 tests pass. The real-image make infer run produced 3 detections. No tracked file exceeds 50 MB.
 Pending: Colab Drive mount, training, and benchmarks. Phone-photo error and the gated standout features are UNAVAILABLE.
 Manual validation: Capture six calibrated cone/barrier photos at 2/4/6 m, then run scripts/validate_distance.py with the phone YAML.
 
 # Project Status
 
-Submission hygiene: replaced the tracked test-split demo JPEG with a generated roadwork scene and removed dataset export code that copied a test image into the repository.
+Demo: restored the real ROADWork JPEG from 195d9d7, moved the generated image to assets/synthetic/, and recorded the fresh make infer results in the README.
 
 Documentation: clarified the camera assumptions, BEV consistency result, ONNX INT8 latency and deployment recommendations. TensorRT FP16 awaits GPU accuracy and throughput measurements.
 

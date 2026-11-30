@@ -204,7 +204,15 @@ Colab returned HTTP 503 for A100, T4, and L4 allocation. GPU FPS, TensorRT INT8 
 
 ## 8. Reproduction Commands
 
-The default inference input is a generated roadwork scene kept outside the dataset. Use it to check inference and annotation output. Its distance labels are illustrative.
+The default inference input is the real ROADWork image restored from the baseline. The command wrote an annotated JPEG and the predictions below. The distance estimates use the nominal BDD100K camera parameters and are illustrative.
+
+| Detection | Estimated distance |
+| --- | ---: |
+| Cone | 6.47 m |
+| Barrier | 7.24 m |
+| Barrier | 13.97 m |
+
+[Separate generated roadwork image](assets/synthetic/sample_road.jpg) — synthetic, illustration only, distances not meaningful.
 
 ```bash
 make setup      # Install dependencies from requirements.txt
