@@ -300,6 +300,8 @@ The demo uses the ROADWork frame shown above. These archived YOLO11n estimates u
 [Separate generated roadwork image](assets/synthetic/sample_road.jpg) — synthetic, illustration only, distances not meaningful.
 
 ```bash
+git clone https://github.com/platynom/robotics-nav-perception.git
+cd robotics-nav-perception
 make setup      # Install dependencies from requirements.txt
 make data       # Audit BDD100K, download ROADWork + COCO + BDD100K hard negatives, split & verify
 make train      # Two-stage + balanced continuation YOLO11n training
