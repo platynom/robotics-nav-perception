@@ -1,5 +1,11 @@
 # Robotics Navigation Perception: Object Detection, Geometric Distance Estimation & Edge Optimization
 
+## Results at a glance
+
+- **YOLO11n test mAP50 / mAP50–95 (Intel Core i7-10750H CPU)** — 0.6328 / 0.4216
+- **Best CPU throughput (Intel Core i7-10750H, OpenVINO INT8)** — 43.83 FPS
+- **Best GPU throughput (NVIDIA Tesla T4, TensorRT INT8)** — 614.85 FPS
+
 End-to-end modular perception pipeline for detecting navigation-critical road hazards (**`cone`**, **`barrier`**, **`stop_sign`**), estimating camera-to-object distances via monocular pinhole and ground-plane geometry, and optimizing inference for edge CPU deployment via ONNX Runtime static INT8, OpenVINO INT8, and structured channel pruning.
 
 ---
@@ -180,7 +186,7 @@ OpenVINO FP32 ran at **29.54 FPS**, about **3.0×** the PyTorch FP32 CPU baselin
 | TensorRT INT8 | 0.5907 | 0.3744 | — | 614.85 |
 | OpenVINO INT8 | 0.5646 | 0.3456 | 43.83 | — |
 
-Compared with PyTorch FP32 on the same hardware, the INT8 configurations cost **0.003 mAP50–95 percentage points per FPS gained** for TensorRT on the T4 and **0.132 points per FPS gained** for OpenVINO on the CPU, reflecting both the backend and precision changes.
+TensorRT INT8 on the T4 ran at **6.71×** PyTorch FP32 throughput with **-1.60 mAP50–95 points**. OpenVINO INT8 on the CPU ran at **4.45×** PyTorch FP32 throughput with **-4.48 mAP50–95 points**.
 
 | Latency & FPS | Accuracy vs. Speed Pareto |
 | :---: | :---: |

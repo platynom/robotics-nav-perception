@@ -25,4 +25,4 @@ GPU measurements used **NVIDIA Tesla T4** in Google Colab with driver `580.82.07
 | TensorRT INT8 | 0.5907 | 0.3744 | — | 614.85 |
 | OpenVINO INT8 | 0.5646 | 0.3456 | 43.83 | — |
 
-Compared with PyTorch FP32 on the same hardware, the INT8 configurations cost **0.003 mAP50–95 percentage points per FPS gained** for TensorRT on the T4 and **0.132 points per FPS gained** for OpenVINO on the CPU, reflecting both the backend and precision changes.
+TensorRT INT8 on the T4 ran at **6.71×** PyTorch FP32 throughput with **-1.60 mAP50–95 points**. OpenVINO INT8 on the CPU ran at **4.45×** PyTorch FP32 throughput with **-4.48 mAP50–95 points**.
