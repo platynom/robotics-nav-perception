@@ -188,23 +188,20 @@ Loose boxes bias pinhole distances low and tight or clipped boxes bias them high
 
 ### Distance validation (Argoverse 2)
 
-The CPU follow-up selected five Sensor validation logs by alternating the highest remaining count of visible stop-sign and barrel cuboids, starting with stop signs. The frozen YOLO11s and distance priors were held fixed. Front-center camera frames were paired to the nearest annotation timestamp within 25 ms, with ego-motion compensation from interpolated poses. Ground truth uses LiDAR-supported cuboids projected with each log’s calibration, clipped to the image and at least 20 px tall. Reference distance is the cuboid center’s camera-frame z.
+The primary cone result uses the original five-log sample and IoU ≥ 0.50. The second check uses the follow-up sample and reports IoU ≥ 0.30 because projected cuboids can be loose. Both checks used frozen YOLO11s on CPU. The CSVs retain the 0.50 comparisons.
 
-The estimator uses calibrated intrinsics and camera pitch and height relative to the nominal ego plane. We report distance errors at **IoU ≥ 0.30** because projected cuboids can be looser than the detector boxes. The CSV also records independent, one-to-one same-class matches at IoU ≥ 0.50. Detection counts include all predictions at confidence ≥ 0.30 after NMS in the paired frames. Construction barrels serve as a barrier proxy.
+| Cone distance check | IoU | Matches | MAE (m) | Bias (m) | Bias (%) | Median abs. error (%) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Primary | 0.50 | 1,367 | 4.72 | −4.72 | −22.33 | 22.57 |
+| Second check | 0.30 | 27 | 2.36 | −2.36 | −12.74 | 12.22 |
 
-| Class | GT boxes | Detections | Matches ≥0.30 | Matches ≥0.50 | MAE (m) | Bias (m) | Bias (%) | Median abs. error (%) |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Cone | 63 | 41 | 27 | 27 | 2.36 | -2.36 | -12.74 | 12.22 |
-| Barrier (barrel proxy) | 7312 | 102 | 10 | 0 | 7.59 | +0.67 | -2.66 | 19.17 |
-| Stop sign | 1195 | 293 | 0 | 0 | — | — | — | — |
+Reference depth is the camera-frame z of the LiDAR-supported cuboid center. We project cuboids with the log calibration, clip to the image and keep boxes at least 20 px tall. Pairing uses the nearest camera frame within 25 ms and interpolated ego poses. Errors are conditional on matches, and each track may contribute several observations. Bias is mean estimated minus reference depth. The fixed 0.71 m cone height prior is the likely cause of the cone distance bias. [Primary results](results/distance_validation/av2_summary.json) · [Follow-up counts](results/distance_validation/av2_focus_summary.json) · [Matches at both gates](results/distance_validation/av2_focus_matches.csv) · [Argoverse 2 Sensor](https://argoverse.github.io/user-guide/datasets/sensor.html)
 
-Bias is the mean of estimated depth minus reference depth, in meters or as a percentage of each reference depth. Error statistics describe matched detections, and a track may contribute several observations. Tall stop-sign cuboids can include the post, which can reduce IoU with sign-face detections. [Binned metrics](results/distance_validation/av2_focus_summary.json) · [Object matches at both gates](results/distance_validation/av2_focus_matches.csv) · [Frame-level detection counts](results/distance_validation/av2_focus_frames.csv) · [Argoverse 2 Sensor](https://argoverse.github.io/user-guide/datasets/sensor.html)
+**Barrier.** Validation unavailable due to class mismatch (barrel ≠ barrier).
 
-The earlier five-log check at IoU ≥ 0.50 had 1,367 cone matches, 4.72 m MAE, -4.72 m (-22.33%) bias and 22.57% median absolute error. [Earlier metrics](results/distance_validation/av2_summary.json) · [Earlier observation CSV](results/distance_validation/av2_matches.csv)
+**Stop sign.** Zero matches. Predicted sign-face boxes were substantially smaller than the projected cuboids, consistent with the cuboids including the pole. Validation unavailable. The one-log diagnostic reproduced 57 detections over 57 frames containing both detections and ground truth. The median nearest-center offset was 39.9 px and the median detection-to-ground-truth area ratio was 14.3%. Cuboid yaw was within ±60° toward the camera axis for 100 of 481 projected sign observations. The checks confirmed ring_front_center intrinsics and extrinsics, nearest timestamps within 11.15 ms and ego-motion compensation. [Stop-sign diagnostic](results/distance_validation/av2_stop_sign_diagnostic.json)
 
-The 0.71 m cone height prior is the likely cause of the cone distance bias.
-
-![Estimated versus reference depth in the earlier AV2 check](results/distance_validation/av2_scatter.png)
+![Estimated versus reference depth in the primary AV2 check](results/distance_validation/av2_scatter.png)
 
 ### Phone-photo validation protocol
 

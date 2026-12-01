@@ -1,0 +1,24 @@
+{
+  "log_id": "15ec0778-826e-3ed7-9775-54fbf66997f4",
+  "camera": "ring_front_center",
+  "calibration_confirmed": true,
+  "timestamp_pairing": {
+    "frames": 157,
+    "median_abs_delta_ms": 10.012779,
+    "max_abs_delta_ms": 11.148781,
+    "nearest_camera_frame_within_ms": 25,
+    "ego_motion_compensated": true
+  },
+  "gt_observations": 481,
+  "cooccurrence_frames": 57,
+  "cooccurrence_detections": 57,
+  "median_nearest_center_offset_px": 39.942498657495605,
+  "median_detection_to_gt_box_area_ratio": 0.14337014201787657,
+  "median_detection_to_gt_box_height_ratio": 0.25154557946435135,
+  "median_nearest_box_iou": 0.14337014201787657,
+  "max_best_box_iou": 0.20548094784781118,
+  "face_yaw_method": "Signed cuboid +x yaw relative to the toward-camera optical axis (-z), in the camera x-z plane. This is an orientation proxy.",
+  "yaw_within_60_deg_gt": 100,
+  "yaw_within_60_deg_gt_in_cooccurrence_frames": 56,
+  "gt_in_cooccurrence_frames": 265
+}
