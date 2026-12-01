@@ -6,6 +6,8 @@ Manual validation: Capture six calibrated cone/barrier photos at 2/4/6 m, then r
 
 # Project Status
 
+Final submission pass: added the author line and Contact section required by the employer, a quick-start block, the stop-sign single-track qualifier and the shared underestimation note to the README. Committed the YOLO11s L4 run summary as results/benchmark/yolo11s_l4_summary.json so the README no longer depends on a private Drive link for it. No measured number changed.
+
 YOLO11s upgrade completed on NVIDIA L4 after 69.82 allocation minutes. Validation mAP50 / mAP50–95 was 0.6927 / 0.5131, and single-use test mAP50 / mAP50–95 was 0.7314 / 0.5347. TensorRT INT8 reached 1110.10 FPS on L4 and OpenVINO INT8 reached 20.07 FPS on the i7-10750H. Colab reported zero active assignments after completion. The balance fell by 2.71 units during the retry versus 5.82 units estimated in the run summary. The v1.0 submission remains the fallback.
 
 YOLO11s upgrade attempt: Drive authorization succeeded and the unattended script was launched on a Colab NVIDIA L4. The runtime ended before a summary or checkpoint appeared in Drive. At the 80-minute deadline the Drive output folder contained only the start marker. The account balance changed from 186.62 to 185.75 compute units, and Colab confirmed zero active runtimes. Runtime duration, validation and test mAP, and FPS are UNAVAILABLE. The candidate was not promoted and v1.0-submission remains the submission tag.

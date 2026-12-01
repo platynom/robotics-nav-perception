@@ -1,0 +1,32 @@
+{
+  "status": "promoted",
+  "gpu": "NVIDIA L4",
+  "allocated_at_utc": "2026-12-01T08:21:15+00:00",
+  "started_at_utc": "2026-12-01T08:24:14.215604+00:00",
+  "val": {
+    "map50": 0.692662247453438,
+    "map50_95": 0.5130579986733269
+  },
+  "test": {
+    "map50": 0.7313685508178608,
+    "map50_95": 0.5347220289921238
+  },
+  "tensorrt_int8": {
+    "fps": 1110.099050231445,
+    "mean_ms": 0.9008205166840829,
+    "p95_ms": 0.9194179999212793,
+    "val": {
+      "map50": 0.6828199712468978,
+      "map50_95": 0.4974664375210427
+    },
+    "imgsz": 640,
+    "batch": 1,
+    "warmup_runs": 50,
+    "timed_runs": 300,
+    "calibration_images": 300
+  },
+  "promotion_threshold": 0.41,
+  "ended_at_utc": "2026-12-01T09:31:04.052224+00:00",
+  "runtime_minutes": 69.82,
+  "estimated_compute_units": 5.82
+}

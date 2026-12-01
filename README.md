@@ -1,12 +1,27 @@
 # Robotics Navigation Perception: Object Detection, Geometric Distance Estimation & Edge Optimization
 
+Author: Tanmaya Kumar
+
 ## Results at a glance
 
 - **Test mAP50 / mAP50–95** — YOLO11s 0.7314 / 0.5347. YOLO11n 0.6328 / 0.4216. YOLO11n ran on Intel Core i7-10750H and YOLO11s on NVIDIA L4.
 - **Distance error** — See the [Argoverse 2 matched-detection depth check](#distance-validation-argoverse-2).
-- **Best CPU throughput** — 43.83 FPS, YOLO11n OpenVINO INT8 on Intel Core i7-10750H.
+- **Best CPU throughput** — 43.83 FPS, YOLO11n OpenVINO INT8 on Intel Core i7-10750H. This figure is for the YOLO11n CPU/edge model, not the default YOLO11s; YOLO11s CPU results are in the [YOLO11s table](#yolo11s-upgrade).
+- **YOLO11s on Tesla T4** — 482.80 FPS TensorRT INT8 and 320.32 FPS TensorRT FP16. [T4 benchmark](results/benchmark/yolo11s_t4.json)
 - **Best recorded GPU throughput** — 1110.10 FPS, YOLO11s TensorRT INT8 on NVIDIA L4.
 - **Demo** — Place the [YOLO11s checkpoint](https://drive.google.com/file/d/1se6Ns0IblSpq_tBOYmeP0ZT5XuH0uHMl/view) at `weights/yolo11s_best.pt`, then run `make infer`. Use `make infer MODEL=yolo11n` for the bundled CPU/edge checkpoint.
+
+## Quick start
+
+```bash
+git clone https://github.com/platynom/robotics-nav-perception.git
+cd robotics-nav-perception
+make setup                # install dependencies from requirements.txt
+make infer MODEL=yolo11n  # bundled YOLO11n checkpoint, no download needed
+make infer                # default YOLO11s; needs weights/yolo11s_best.pt from the link above
+```
+
+Annotated images and detection JSON are written to `results/infer/`. Full reproduction commands are in [section 8](#8-reproduction-commands).
 
 ![YOLO11s detects cones and barriers in a ROADWork frame](assets/demo/sample_road_yolo11s.jpg)
 
@@ -140,7 +155,7 @@ The frozen YOLO11s checkpoint was evaluated on CPU for the per-class report. [CP
 
 Barrier AP50 is lowest for both models, and the documented YOLO11n failures include merged or split boxes along interlocking segments, missed slender rails, and missed distant barriers under about 15 px at 640 px input. [Failure analysis](results/eval/failure_analysis.md)
 
-YOLO11s cleared the 0.410 validation mAP50–95 threshold and ran one test evaluation. After INT8 calibration, validation mAP50 / mAP50–95 was 0.6828 / 0.4975 with TensorRT and 0.6160 / 0.4011 with OpenVINO. [Colab run summary](https://drive.google.com/file/d/1ejlfPMSu4zh-5F7DE5W9AXThbxOJmFYl/view) · [Tesla T4 benchmark](results/benchmark/yolo11s_t4.json)
+YOLO11s cleared the 0.410 validation mAP50–95 threshold and ran one test evaluation. After INT8 calibration, validation mAP50 / mAP50–95 was 0.6828 / 0.4975 with TensorRT and 0.6160 / 0.4011 with OpenVINO. [L4 run summary](results/benchmark/yolo11s_l4_summary.json) · [Tesla T4 benchmark](results/benchmark/yolo11s_t4.json)
 
 On the T4, TensorRT INT8 validation mAP50 / mAP50–95 was 0.6841 / 0.4959 after calibration. Tesla T4, driver 580.82.07, driver CUDA 13.0, PyTorch CUDA 13.0.
 
@@ -195,13 +210,13 @@ The primary cone result uses the original five-log sample and IoU ≥ 0.50. The 
 | Primary | 0.50 | 1,367 | 4.72 | −4.72 | −22.33 | 22.57 |
 | Second check | 0.30 | 27 | 2.36 | −2.36 | −12.74 | 12.22 |
 
-Reference depth is the camera-frame z of the LiDAR-supported cuboid center. We project cuboids with the log calibration, clip to the image and keep boxes at least 20 px tall. Pairing uses the nearest camera frame within 25 ms and interpolated ego poses. Errors are conditional on matches, and each track may contribute several observations. Bias is mean estimated minus reference depth. The fixed 0.71 m cone height prior is the likely cause of the cone distance bias. [Primary results](results/distance_validation/av2_summary.json) · [Follow-up counts](results/distance_validation/av2_focus_summary.json) · [Matches at both gates](results/distance_validation/av2_focus_matches.csv) · [Argoverse 2 Sensor](https://argoverse.github.io/user-guide/datasets/sensor.html)
+Reference depth is the camera-frame z of the LiDAR-supported cuboid center. We project cuboids with the log calibration, clip to the image and keep boxes at least 20 px tall. Pairing uses the nearest camera frame within 25 ms and interpolated ego poses. Errors are conditional on matches, and each track may contribute several observations. Bias is mean estimated minus reference depth. The fixed 0.71 m cone height prior is the likely cause of the cone distance bias. All validated classes underestimate distance (cone about −13% to −22%, stop sign −9%), which is consistent with the class height priors being too small; the priors were not tuned on validation data. [Primary results](results/distance_validation/av2_summary.json) · [Follow-up counts](results/distance_validation/av2_focus_summary.json) · [Matches at both gates](results/distance_validation/av2_focus_matches.csv) · [Argoverse 2 Sensor](https://argoverse.github.io/user-guide/datasets/sensor.html)
 
 **Barrier.** Validation unavailable due to class mismatch (barrel ≠ barrier).
 
 **Stop sign.** The IoU check produced zero matches because the detector boxes cover the sign face and the projected AV2 cuboid includes the pole. For the containment check, a detection qualifies when at least 80% of its area lies inside a projected GT box with yaw within ±60° toward the camera axis. If several GT boxes qualify, we choose the nearest box center. [IoU diagnostic](results/distance_validation/av2_stop_sign_diagnostic.json)
 
-On one log, 56 matches came from one tracked sign. MAE was 3.15 m, median absolute percentage error was 9.52%, and signed bias was -3.13 m (-9.06%). [Containment results](results/distance_validation/av2_stop_sign_containment.json)
+On one log, 56 matches came from one sign tracked across 56 frames; this result is indicative only. MAE was 3.15 m, median absolute percentage error was 9.52%, and signed bias was -3.13 m (-9.06%). [Containment results](results/distance_validation/av2_stop_sign_containment.json)
 
 ![Estimated versus reference depth in the primary AV2 check](results/distance_validation/av2_scatter.png)
 
@@ -332,3 +347,11 @@ make extra      # Run BEV homography, cone tracking, and epipolar figure generat
 make test       # Run the pytest suite
 make lint       # Run ruff check .
 ```
+
+---
+
+## Contact
+
+- **Name:** Tanmaya Kumar
+- **Phone:** 9886452827
+- **Email:** tanmayk311@gmail.com
