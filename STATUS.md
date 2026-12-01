@@ -6,6 +6,8 @@ Manual validation: Capture six calibrated cone/barrier photos at 2/4/6 m, then r
 
 # Project Status
 
+README audit: verified GPU metadata and recorded metrics against the benchmark artifacts, aligned CPU figures and size units with the CPU JSON, and synced the sensitivity excerpt with the recorded results. Clarified that BEV checks geometric consistency and non-BDD100K distances use illustrative intrinsics. Corrected dataset-selection and licensing wording, kept the evidence-backed barrier and ONNX INT8 explanations, and qualified the OpenVINO FP32 accuracy claim.
+
 Accuracy versus speed: added the three validation comparisons using the published CPU and T4 artifacts. The existing OpenVINO INT8 validation metrics were confirmed in the CPU benchmark results. The tradeoff uses same-device PyTorch FP32 as its reference.
 
 FP16 audit: the recorded notebook casts the model parameters and input to FP16 and times the CUDA forward pass without NMS. The original report lacks dtype telemetry. The notebook now checks and logs both dtypes and includes them in future JSON reports. The original timings were retained.

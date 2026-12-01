@@ -25,7 +25,7 @@ robotics-nav-perception/
 ├── tests/                   # 38 unit tests (distance, phone validation, label schema, BEV)
 ├── docs/epipolar_geometry.md# Stereo epipolar geometry & Z = f*B/d derivation
 ├── assets/                  # Sample road image & 40-frame ROADWork sequence for out-of-the-box demos
-├── weights/yolo11n_best.pt  # Final trained YOLO11n weights (5.18 MB)
+├── weights/yolo11n_best.pt  # Final trained YOLO11n weights (5.185 MiB)
 └── results/                 # Reproducible outputs, audit grids, eval plots, sensitivity & benchmark tables
 ```
 
@@ -40,20 +40,20 @@ Programmatic auditing of `dgural/bdd100k` (`samples.json`, 10,000 validation fra
 - **`barrier`: 0** instances
 - **`stop_sign`: 0** instances (regulatory signs are collapsed into generic `traffic sign`)
 
-Because BDD100K contains **none** of the target classes, we assembled a clean, license-compatible multi-source dataset and used **260 BDD100K frames strictly excluding `traffic sign` annotations** (`1,789` eligible frames) as **hard negatives** so unannotated stop signs are never treated as background.
+The audited BDD100K label schema lacks these three target classes. We selected **260 frames without a generic traffic-sign annotation** from **1,789 eligible frames** for the hard-negative split. This filter uses the published labels. [Schema audit](results/label_check/bdd100k_schema_audit.json)
 
 ### Source Comparison
 | Source | Target Classes | License | Access & Format | Decision |
 | --- | --- | --- | --- | --- |
-| **CMU ROADWork (ICCV 2025)** | `Cone` (20,254), `Barrier` (4,137) | ODC-By v1.0 | Ungated HF + COCO JSON + sequence IDs | **Selected** (`cone`, `barrier`; native tight 2D boxes) |
-| **COCO 2017** | `stop sign` (cat_id 13) | CC-BY 4.0 | Ungated official URL + COCO JSON | **Selected** (`stop_sign`) |
-| **BDD100K (`dgural/bdd100k`)** | 0 target classes | BSD | Ungated 1280x720 dashcam frames | **Selected** for hard negatives (excluding `traffic sign`) |
+| **CMU ROADWork (ICCV 2025)** | `Cone` (20,254), `Barrier` (4,137) | [Project dataset terms](https://www.cs.cmu.edu/~roadwork/) | Ungated HF + COCO JSON + sequence IDs | **Selected** (`cone`, `barrier`; native tight 2D boxes) |
+| **COCO 2017** | `stop sign` (cat_id 13) | [CC BY 4.0 annotations and separate image terms](https://cocodataset.org/dataset/termsofuse.htm) | Ungated official URL + COCO JSON | **Selected** (`stop_sign`) |
+| **BDD100K (`dgural/bdd100k`)** | 0 target classes | [BDD100K data license](https://github.com/bdd100k/bdd100k/blob/master/doc/source/license.rst) | Ungated 1280x720 dashcam frames | **Selected** for hard negatives (excluding `traffic sign`) |
 | Open Images V7 | `Stop sign` only | CC-BY 4.0 | Boxable CSV lacks `cone` and `barrier` | Rejected for `cone`/`barrier` |
 | Roboflow Universe | Mixed roadwork | Varies | Auth/API key required; mixed label quality | Rejected (auth barrier + inconsistent labels) |
 | nuScenes | `traffic_cone`, `barrier` | Non-commercial | Account-gated; 3D-to-2D projected boxes | Rejected (auth barrier + looser projected 2D boxes) |
 
 ### Deduplication & Sequence-Grouped 80/10/10 Split
-All candidate images were filtered (`bbox >= 12x12 px`, `area >= 144 px^2`), deduplicated using **SHA-256** + **64-bit perceptual dHash (Hamming <= 4)** (`10` near-duplicates removed), and split `80/10/10` grouped by ROADWork video sequence ID so adjacent frames never leak across splits:
+All candidate images were filtered (`bbox >= 12x12 px`, `area >= 144 px^2`), deduplicated using **SHA-256** + **64-bit perceptual dHash (Hamming <= 4)** (`10` near-duplicates removed), and split `80/10/10` grouped by ROADWork video sequence ID to keep frames from each ROADWork video sequence together. [Split audit](results/label_check/dataset_audit.json)
 
 | Split | Total Images | Labeled Images | Hard Negatives (BDD100K) | `cone` | `barrier` | `stop_sign` |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -76,7 +76,7 @@ Zero empty label files, zero corrupt label files, and zero corrupt images. Rando
 Starting from COCO-pretrained **YOLO11n** (`2.59M` params, `6.4 GFLOPs`), we trained with road-appropriate augmentations (`flipud=0.0` so road objects are never inverted, `fliplr=0.5`, mild `degrees=5.0`, HSV lighting shifts, and `mosaic=0.8` closed in final epochs):
 1. **Stage 1 (Frozen Backbone, 4 epochs)**: `freeze=10` (backbone layers 0–9 frozen), `AdamW`, `lr0=0.005`, cosine schedule.
 2. **Stage 2 (Unfrozen Fine-Tuning, 8 epochs)**: `freeze=0`, `lr0=0.001`, early stopping (`patience=4`).
-3. **Stage 3 (Class-Balanced Continuation, 6 epochs)**: Attempt 1 reached `val mAP50=0.5882` overall (`cone=0.5975`, `stop_sign=0.8815`), with `barrier=0.2856` just below the `0.30` per-class gate due to a 3:1 train-image imbalance (`454/2,440` images contained barriers). Repeating barrier-containing training images 2× in `train_balanced.txt` (leaving `val` and `test` untouched) raised `barrier` past the gate.
+3. **Stage 3 (Class-Balanced Continuation, 6 epochs)**: Attempt 1 reached `val mAP50=0.5882` overall (`cone=0.5975`, `stop_sign=0.8815`), with `barrier=0.2856` just below the `0.30` per-class gate due to limited barrier coverage (`454/2,440` images contained barriers). Repeating barrier-containing training images 2× in `train_balanced.txt` (leaving `val` and `test` untouched) raised `barrier` past the gate.
 
 *(Note: Training used `512px` on CPU (`Intel i7-10750H`, 6 threads, RAM cache) due to Windows Smart App Control blocking `torch==2.0.1+cu117` under NVIDIA Driver 517.00; all validation, single-use test evaluation, inference, and benchmarks were run at `640x640`.)*
 
@@ -113,9 +113,9 @@ On the `test` split (`conf >= 0.25`, `IoU >= 0.50`), there were `176` false posi
    - **Elevated signs (`stop_sign`)**: Because stop signs sit ~2.13 m above the road, `v_bottom` is not on $Y=0$; `pinhole_elevated` is used (falling back to horizontal pinhole width $f_x W_{\text{real}}/w_{\text{px}}$ if vertically clipped).
 
 ### BDD100K Camera Intrinsics Estimation
-BDD100K does not publish camera intrinsics; frames are `1280x720` crowdsourced Nexar dashcam videos (~80° horizontal FOV). Solving $f_x = f_y = 1280 / (2 \tan 40^\circ) \approx 763\text{ px}$ with principal point $(640, 360)$ approximates the BDD100K camera. ROADWork and COCO use different cameras without matching calibration. Their distance and BEV annotations are illustrative, and their numerical values should be treated as uncalibrated.
+BDD100K does not publish camera intrinsics; frames are `1280x720` crowdsourced Nexar dashcam videos (~80° horizontal FOV). Solving $f_x = f_y = 1280 / (2 \tan 40^\circ) \approx 763\text{ px}$ with principal point $(640, 360)$ approximates the BDD100K camera. The ROADWork and COCO examples reuse this assumed focal length, scaled from the reference image size. Their distance and BEV annotations are illustrative because the source cameras lack matching calibration.
 
-> **Ground-Truth Depth Note**: **No ground-truth metric depth** exists in BDD100K, ROADWork, or COCO. Distance accuracy is verified on exact synthetic projections (`24/24` tests in [`tests/test_distance.py`](tests/test_distance.py): `< 0.5%` pinhole error, `< 2%` ground-plane/fused error) and bounded by perturbation sensitivity below.
+> **Ground-Truth Depth Note**: **No ground-truth metric depth** exists in BDD100K, ROADWork, or COCO. The projection equations were checked on synthetic boxes (`24/24` tests in [`tests/test_distance.py`](tests/test_distance.py): `< 0.5%` pinhole error, `< 0.5%` ground-plane error and `< 2%` fused error in the projection tests). The perturbation table shows sensitivity under the listed assumptions.
 
 ### Validate with six measured phone photos
 
@@ -135,10 +135,10 @@ Full 75-row table: [`results/distance/sensitivity_table.md`](results/distance/se
 
 | Class | True $Z$ (m) | Nominal Fused | `focal -10%` | `focal +10%` | `bbox -5 px` | `bbox +5 px` |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| `cone` | 5.0 | 5.02 m (+0.4%) | 4.56 m (-8.9%) | 5.47 m (+9.5%) | 5.19 m (+3.9%) | 4.86 m (-2.9%) |
-| `cone` | 20.0 | 20.01 m (+0.1%) | 18.67 m (-6.7%) | 21.18 m (+5.9%) | 22.93 m (+14.6%) | 17.62 m (-11.9%) |
-| `barrier` | 10.0 | 10.02 m (+0.2%) | 9.16 m (-8.4%) | 10.83 m (+8.3%) | 10.70 m (+7.0%) | 9.41 m (-5.9%) |
-| `stop_sign` | 10.0 | 10.00 m (0.0%) | 9.00 m (-10.0%) | 11.00 m (+10.0%) | 10.94 m (+9.4%) | 9.21 m (-7.9%) |
+| `cone` | 5.0 | 5.02 m (+0.40%) | 4.56 m (-8.86%) | 5.47 m (+9.45%) | 5.19 m (+3.85%) | 4.86 m (-2.89%) |
+| `cone` | 20.0 | 20.01 m (+0.06%) | 18.67 m (-6.67%) | 21.18 m (+5.91%) | 22.93 m (+14.63%) | 17.62 m (-11.89%) |
+| `barrier` | 10.0 | 10.02 m (+0.19%) | 9.16 m (-8.35%) | 10.83 m (+8.32%) | 10.70 m (+6.97%) | 9.41 m (-5.90%) |
+| `stop_sign` | 10.0 | 10.00 m (+0.00%) | 9.00 m (-10.00%) | 11.00 m (+10.00%) | 10.94 m (+9.41%) | 9.21 m (-7.92%) |
 
 ### Sample Distance Annotations (`results/distance/`)
 | Multi-Cone Scene | Truncated Barrier + Cone | Stop Sign |
@@ -149,19 +149,19 @@ Full 75-row table: [`results/distance/sensitivity_table.md`](results/distance/se
 
 ## 5. Edge Optimization & Benchmarks
 
-**Deployment recommendation.** Use **OpenVINO FP32 for CPU** (29.5 FPS on Intel Core i7-10750H). Use **TensorRT FP16 as the GPU deployment target**. The table records measured throughput on the Colab GPU.
+**Deployment recommendation.** Use **OpenVINO FP32 for CPU** (29.5 FPS on Intel Core i7-10750H). Use **TensorRT FP16 as the GPU deployment target**. The GPU column reports forward-pass throughput on the NVIDIA Tesla T4 with driver 580.82.07 and CUDA 13.0.
 
-Protocol: **`640x640`**, **`batch=1`**, **`50` warm-up runs**, **`300` timed runs** on `Intel Core i7-10750H (6C/12T)`. Static INT8 quantizations (ONNX QDQ & OpenVINO NNCF) were calibrated on **300 real validation images**.
+Protocol: **`640x640`**, **`batch=1`**, **`50` warm-up runs**, **`300` timed runs** on each device. The CPU was an Intel Core i7-10750H (6 cores, 12 threads). Static INT8 quantizations (ONNX QDQ & OpenVINO NNCF) were calibrated on **300 real validation images**.
 
-| Variant | Status | Size (MB) | mAP50-95 | mAP50 | ΔmAP50-95 | CPU Mean / p95 (ms) | Intel i7-10750H CPU FPS | NVIDIA Tesla T4 GPU FPS | Flag | Notes |
+| Variant | Status | CPU size (MiB) | mAP50-95 | mAP50 | ΔmAP50-95 | CPU Mean / p95 (ms) | Intel i7-10750H CPU FPS | NVIDIA Tesla T4 GPU FPS | Flag | Notes |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- |
-| **YOLO11n PyTorch FP32** | OK | 5.18 | 0.3904 | 0.6022 | +0.0000 | 101.67 / 124.03 | 9.8 | 91.67 | OK | Baseline |
-| **YOLO11n ONNX FP32** | OK | 9.93 | 0.3916 | 0.5996 | +0.0012 | 60.61 / 66.59 | 16.5 | 228.89 | OK | ONNX Runtime CPU and CUDA providers |
-| **YOLO11n ONNX INT8 (Static)** | OK | 4.01 | 0.3779 | 0.5843 | -0.0125 | 77.23 / 83.40 | 12.9 | — | OK | QDQ MinMax, 300 val imgs (`Detect` head FP32) |
-| **YOLO11n OpenVINO FP32** | OK | 10.25 | 0.3916 | 0.5996 | +0.0012 | 33.86 / 45.78 | **29.5** | — | OK | **3.0x speedup with 0 accuracy loss** |
-| **YOLO11n OpenVINO INT8** | OK | **3.26** | 0.3456 | 0.5646 | -0.0448 | **22.82 / 31.47** | **43.8** | — | **DROP > 2 mAP** | NNCF MIXED, 300 val imgs (**4.45x speedup**) |
-| **YOLO11n Pruned + FT** | OK | 4.30 | 0.3509 | 0.5486 | -0.0395 | 84.76 / 100.54 | 11.8 | — | **DROP > 2 mAP** | -18.35% params (`5.35` vs `6.38` GFLOPs) |
-| **YOLO11s PyTorch FP32 (Ref)** | OK | 18.42 | — | — | — | 205.86 / 240.32 | 4.9 | — | OK | Backbone speed/size ref (not fine-tuned) |
+| **YOLO11n PyTorch FP32** | OK | 5.185 | 0.3904 | 0.6022 | +0.0000 | 101.674 / 124.030 | 9.84 | 91.67 | OK | Baseline |
+| **YOLO11n ONNX FP32** | OK | 9.930 | 0.3916 | 0.5996 | +0.0012 | 60.612 / 66.587 | 16.50 | 228.89 | OK | ONNX Runtime CPU and CUDA providers |
+| **YOLO11n ONNX INT8 (Static)** | OK | 4.013 | 0.3779 | 0.5843 | -0.0125 | 77.227 / 83.402 | 12.95 | — | OK | QDQ MinMax, 300 val imgs (`Detect` head FP32) |
+| **YOLO11n OpenVINO FP32** | OK | 10.252 | 0.3916 | 0.5996 | +0.0012 | 33.858 / 45.785 | 29.54 | — | OK | About 3.0× the PyTorch FP32 CPU throughput |
+| **YOLO11n OpenVINO INT8** | OK | 3.262 | 0.3456 | 0.5646 | -0.0448 | 22.817 / 31.474 | 43.83 | — | **DROP > 2 mAP** | NNCF MIXED, 300 val imgs (**4.45x speedup**) |
+| **YOLO11n Pruned + FT** | OK | 4.296 | 0.3509 | 0.5486 | -0.0395 | 84.760 / 100.542 | 11.80 | — | **DROP > 2 mAP** | -18.35% params (`5.35` vs `6.38` GFLOPs) |
+| **YOLO11s PyTorch FP32 (Ref)** | OK | 18.419 | — | — | — | 205.857 / 240.321 | 4.86 | — | OK | Backbone speed/size ref (not fine-tuned) |
 | YOLO11n PyTorch FP16 | OK | — | — | — | — | — | — | 73.66 | OK | Colab GPU |
 | YOLO11n TensorRT FP16 | OK | — | — | — | — | — | — | 530.59 | OK | Colab GPU |
 | YOLO11n TensorRT INT8 | OK | — | 0.3744 | 0.5907 | -0.0160 | — | — | 614.85 | OK | Calibrated on 300 validation images, scored on all 305 |
@@ -170,7 +170,7 @@ GPU measurements used **NVIDIA Tesla T4** in Google Colab with driver `580.82.07
 
 At batch 1, kernel launch and synchronization overhead can outweigh Tensor Core gains for this small model, which may explain the lower PyTorch FP16 throughput on the T4, and CPU NMS was outside the timed forward pass. [PyTorch profiling guide](https://docs.pytorch.org/docs/stable/user_guide/torch_compiler/torch.compiler_profiling_torch_compile.html#launch-overhead)
 
-- **Takeaway**: On CPU edge hardware, **OpenVINO FP32** delivers a lossless **3.0× speedup (`29.5 FPS`)**, while **OpenVINO INT8** reaches **`43.8 FPS` (`22.8 ms`, `3.26 MB`)** at the cost of a `-4.48` mAP50-95 drop (flagged above the 2-mAP threshold). **ONNX static INT8** reduces the model to `4.01 MB` with a `1.25` point mAP50–95 drop. It runs at `12.9 FPS` compared with `16.5 FPS` for ONNX FP32. The likely contributors are quantize/dequantize overhead at precision boundaries and the i7-10750H's AVX2 instruction set without VNNI. The benchmark measured aggregate latency. [ONNX Runtime quantization notes](https://onnxruntime.ai/docs/performance/model-optimizations/quantization.html#why-am-i-not-seeing-performance-improvements) · [Intel CPU specifications](https://www.intel.com/content/www/us/en/products/sku/201837/intel-core-i710750h-processor-12m-cache-up-to-5-00-ghz/specifications.html)
+OpenVINO FP32 ran at **29.54 FPS**, about **3.0×** the PyTorch FP32 CPU baseline, with validation mAP50 of 0.5996 versus 0.6022 and mAP50–95 of 0.3916 versus 0.3904. OpenVINO INT8 traded 4.48 mAP50–95 percentage points against the PyTorch FP32 baseline for higher CPU throughput. ONNX static INT8 ran at **12.95 FPS** versus **16.50 FPS** for ONNX FP32 on this CPU. Quantize/dequantize overhead at precision boundaries and the i7-10750H's lack of VNNI are plausible contributors. The benchmark measured aggregate latency. [ONNX Runtime quantization notes](https://onnxruntime.ai/docs/performance/model-optimizations/quantization.html#why-am-i-not-seeing-performance-improvements) · [Intel CPU specifications](https://www.intel.com/content/www/us/en/products/sku/201837/intel-core-i710750h-processor-12m-cache-up-to-5-00-ghz/specifications.html)
 
 ### YOLO11n validation accuracy versus speed
 
@@ -195,7 +195,7 @@ Compared with PyTorch FP32 on the same hardware, the INT8 configurations cost **
 
 ## 6. Extra Credit
 
-1. **Bird’s-eye-view homography (`src/viz/bev.py`).** The implementation consistency check on 15 objects gave **`0.000000%` mean difference** between the homography and `GroundPlaneEstimator`, which share the same flat-ground geometry. The difference from the fused estimator was **`2.55%`**. These comparisons test agreement between estimators. [BEV consistency check](results/extra_credit/bev/bev_crosscheck.md)
+1. **Bird’s-eye-view homography (`src/viz/bev.py`).** The implementation consistency check on 15 objects gave **`0.000000%` mean difference** between the homography and `GroundPlaneEstimator`, which share the same flat-ground geometry. The difference from the fused estimator was **`2.55%`**. This consistency check measures agreement between estimators that share the same ground-plane assumption. [BEV consistency check](results/extra_credit/bev/bev_crosscheck.md)
 2. **Cone Tracking (`src/viz/tracking.py`)**: Two-stage ByteTrack-style Hungarian association + sparse Lucas-Kanade optical flow (`cv2.calcOpticalFlowPyrLK`) on a 40-frame continuous Boston ROADWork sequence ([`assets/cone_sequence.mp4`](assets/cone_sequence.mp4) -> [`results/extra_credit/tracking/cone_tracking.mp4`](results/extra_credit/tracking/cone_tracking.mp4)): `63` track IDs, `25.31 px` mean flow displacement, `9.52 FPS`.
 3. **Epipolar Geometry Derivation ([`docs/epipolar_geometry.md`](docs/epipolar_geometry.md))**: Full LaTeX derivation of $E = [\mathbf{t}]_\times R$, $F = K_R^{-T} E K_L^{-1}$, rectification, $Z = fB/d$, and quadratic stereo depth error $\sigma_Z \approx \frac{Z^2}{fB}\sigma_d$.
 
@@ -206,9 +206,9 @@ Compared with PyTorch FP32 on the same hardware, the INT8 configurations cost **
 ---
 
 ## 7. Honest Limitations
-- **No ground-truth metric depth** in BDD100K, ROADWork, or COCO; accuracy is verified synthetically and via analytical sensitivity bounds.
+- **No ground-truth metric depth** in BDD100K, ROADWork, or COCO; synthetic tests check the geometry, and the sensitivity table shows how errors change under the listed assumptions.
 - **Monocular scale & flat-ground assumptions**: Non-standard cone heights (e.g., 18-in vs 28-in cones or 42-in tubular markers), steep road grades, or vehicle pitch oscillations directly bias $Z_{\text{pin}}$ and $Z_{\text{gp}}$.
-- **Mixed-source camera calibration.** The BDD100K-derived focal-length estimate does not calibrate the ROADWork and COCO cameras. Treat their annotations as illustrations.
+- **Mixed-source camera calibration.** ROADWork and COCO annotations reuse assumed BDD100K intrinsics (f = 763 px at the reference resolution). Their distances are illustrative.
 - **Cross-dataset annotation gap**: ROADWork frames occasionally contain unannotated distant stop signs because ROADWork only labels work-zone categories.
 - **GPU/TensorRT unavailable on the local host.** The GTX 1650 Ti driver exposes CUDA `11.7`, and Windows Smart App Control blocked the tested CUDA PyTorch DLLs. GPU results require the separate Colab benchmark.
 
@@ -216,7 +216,7 @@ Compared with PyTorch FP32 on the same hardware, the INT8 configurations cost **
 
 ## 8. Reproduction Commands
 
-The default inference input is the real ROADWork image restored from the baseline. The command wrote an annotated JPEG and the predictions below. The distance estimates use the nominal BDD100K camera parameters and are illustrative.
+The default inference input is the real ROADWork image restored from the baseline. The command wrote an annotated JPEG and the predictions below. The illustrative estimates use the assumed BDD100K focal length (f = 763 px at the reference resolution).
 
 | Detection | Estimated distance |
 | --- | ---: |
