@@ -3,7 +3,7 @@
 ## Results at a glance
 
 - **Test mAP50 / mAP50–95** — YOLO11s 0.7314 / 0.5347. YOLO11n 0.6328 / 0.4216. YOLO11n ran on Intel Core i7-10750H and YOLO11s on NVIDIA L4.
-- **Distance error** — No phone photos or measured depth. See the [pinhole sensitivity table](#distance-accuracy).
+- **Distance error** — See the [Argoverse 2 matched-detection depth check](#distance-validation-argoverse-2).
 - **Best CPU throughput** — 43.83 FPS, YOLO11n OpenVINO INT8 on Intel Core i7-10750H.
 - **Best recorded GPU throughput** — 1110.10 FPS, YOLO11s TensorRT INT8 on NVIDIA L4.
 - **Demo** — Place the [YOLO11s checkpoint](https://drive.google.com/file/d/1se6Ns0IblSpq_tBOYmeP0ZT5XuH0uHMl/view) at `weights/yolo11s_best.pt`, then run `make infer`. Use `make infer MODEL=yolo11n` for the bundled CPU/edge checkpoint.
@@ -185,6 +185,22 @@ No phone-check photos were available. The table perturbs one input at a time in 
 | Focal length +10% | +10.00% | +0.20 m | +0.40 m | +0.60 m |
 
 Loose boxes bias pinhole distances low and tight or clipped boxes bias them high. Pitch errors shift the projected ground intersection, especially near the horizon. The assumed focal length (763 px at the reference resolution) scales pinhole distances directly; actual camera calibration is required for measured accuracy.
+
+### Distance validation (Argoverse 2)
+
+We selected five Sensor validation logs for eligible ground-truth track coverage before running the frozen YOLO11s on CPU. Front-center camera frames are paired to the nearest cuboid timestamp within 25 ms, with ego-motion compensation from interpolated poses. LiDAR-supported cuboids are projected with each log’s calibration. Their clipped projections must be at least 20 px tall, and reference depth is the camera-frame z coordinate of the cuboid center.
+
+The estimator uses calibrated focal lengths and principal point, plus camera pitch and height relative to the nominal ego plane. Matches are one-to-one by class and require IoU ≥ 0.50. A construction barrel is a proxy for the barrier class. The ground can depart from the nominal plane, physical object dimensions can differ from the estimator’s priors, and imperfect boxes and partial occlusion affect the estimates.
+
+| Class | Matched / eligible | Matched tracks | MAE (m) | Median absolute error (%) |
+| --- | ---: | ---: | ---: | ---: |
+| Cone | 1367 / 3166 | 36 | 4.72 | 22.57 |
+| Barrier (barrel proxy) | 0 / 8802 | 0 | Unavailable | Unavailable |
+| Stop sign | 0 / 975 | 0 | Unavailable | Unavailable |
+
+Errors describe matched detections from five selected logs. A track may contribute several observations. Missed detections count toward eligibility. The summary reports the 0–10, 10–20, and 20–40 m bins and observations beyond 40 m. The tall AV2 stop-sign cuboids are consistent with including the post, which can reduce IoU with sign-face detections. [Binned metrics](results/distance_validation/av2_summary.json) · [Observation CSV](results/distance_validation/av2_matches.csv) · [Argoverse 2 Sensor](https://argoverse.github.io/user-guide/datasets/sensor.html)
+
+![Estimated versus reference depth for matched AV2 detections](results/distance_validation/av2_scatter.png)
 
 ### Phone-photo validation protocol
 

@@ -107,3 +107,7 @@ Phone validation: added the calibrated photo CLI and camera template. A syntheti
 ## Public submission repository
 
 - Published rewritten main and submission tags to the separately created public repository. The original repository was renamed to robotics-nav-perception-archive and verified private.
+
+## External distance validation
+
+- Ran frozen YOLO11s on CPU against projected LiDAR-supported cuboids from five Argoverse 2 Sensor validation logs. Added matched and eligible counts, MAE and median absolute percentage error, depth bins, and the numerical observation CSV. Construction barrels are labeled as a proxy. Removed the locally downloaded dataset.

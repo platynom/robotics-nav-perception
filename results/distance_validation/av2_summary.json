@@ -1,0 +1,137 @@
+{
+  "validation_logs": [
+    "2ff4f798-78d9-3384-87e9-61928aa4cb6d",
+    "f2576c8a-da9b-450e-88cf-a70af1b0eadf",
+    "15ec0778-826e-3ed7-9775-54fbf66997f4",
+    "e0ea281b-6956-3605-b720-71b54ec87d25",
+    "1f434d15-8745-3fba-9c3e-ccb026688397"
+  ],
+  "downloaded_bytes": 619780545,
+  "checkpoint_sha256": "4bde1c1645381138e41b58cb17a955f12f02dcec2e81cf8ce4d3754605db0303",
+  "classes": {
+    "cone": {
+      "eligible": 3166,
+      "n": 1367,
+      "tracks": 36,
+      "mae_m": 4.7193966382294334,
+      "median_abs_percent": 22.573741401466197,
+      "bins": {
+        "0–10 m": {
+          "eligible": 227,
+          "n": 189,
+          "tracks": 19,
+          "mae_m": 1.5631623860031554,
+          "median_abs_percent": 21.887801448731157
+        },
+        "10–20 m": {
+          "eligible": 556,
+          "n": 468,
+          "tracks": 30,
+          "mae_m": 3.403485559083254,
+          "median_abs_percent": 22.474213335160172
+        },
+        "20–40 m": {
+          "eligible": 1154,
+          "n": 684,
+          "tracks": 30,
+          "mae_m": 6.275460348861722,
+          "median_abs_percent": 22.952486730037165
+        },
+        ">40 m": {
+          "eligible": 1229,
+          "n": 26,
+          "tracks": 10,
+          "mae_m": 10.412745893563777,
+          "median_abs_percent": 27.027512561541002
+        }
+      }
+    },
+    "barrier": {
+      "eligible": 8802,
+      "n": 0,
+      "tracks": 0,
+      "mae_m": null,
+      "median_abs_percent": null,
+      "bins": {
+        "0–10 m": {
+          "eligible": 195,
+          "n": 0,
+          "tracks": 0,
+          "mae_m": null,
+          "median_abs_percent": null
+        },
+        "10–20 m": {
+          "eligible": 758,
+          "n": 0,
+          "tracks": 0,
+          "mae_m": null,
+          "median_abs_percent": null
+        },
+        "20–40 m": {
+          "eligible": 2324,
+          "n": 0,
+          "tracks": 0,
+          "mae_m": null,
+          "median_abs_percent": null
+        },
+        ">40 m": {
+          "eligible": 5525,
+          "n": 0,
+          "tracks": 0,
+          "mae_m": null,
+          "median_abs_percent": null
+        }
+      }
+    },
+    "stop_sign": {
+      "eligible": 975,
+      "n": 0,
+      "tracks": 0,
+      "mae_m": null,
+      "median_abs_percent": null,
+      "bins": {
+        "0–10 m": {
+          "eligible": 0,
+          "n": 0,
+          "tracks": 0,
+          "mae_m": null,
+          "median_abs_percent": null
+        },
+        "10–20 m": {
+          "eligible": 23,
+          "n": 0,
+          "tracks": 0,
+          "mae_m": null,
+          "median_abs_percent": null
+        },
+        "20–40 m": {
+          "eligible": 296,
+          "n": 0,
+          "tracks": 0,
+          "mae_m": null,
+          "median_abs_percent": null
+        },
+        ">40 m": {
+          "eligible": 656,
+          "n": 0,
+          "tracks": 0,
+          "mae_m": null,
+          "median_abs_percent": null
+        }
+      }
+    }
+  },
+  "protocol": {
+    "camera": "ring_front_center",
+    "device": "cpu",
+    "detector_input_size": 640,
+    "min_detection_confidence": 0.3,
+    "min_matching_iou": 0.5,
+    "min_projected_height_px": 20,
+    "max_camera_annotation_offset_ms": 25,
+    "required_interior_lidar_points": 1,
+    "reference_depth": "camera-frame cuboid center z",
+    "downloaded_camera_frames": 1595,
+    "evaluated_camera_frames": 757
+  }
+}
