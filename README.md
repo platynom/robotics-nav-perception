@@ -199,7 +199,9 @@ Reference depth is the camera-frame z of the LiDAR-supported cuboid center. We p
 
 **Barrier.** Validation unavailable due to class mismatch (barrel ≠ barrier).
 
-**Stop sign.** Zero matches. Predicted sign-face boxes were substantially smaller than the projected cuboids, consistent with the cuboids including the pole. Validation unavailable. The one-log diagnostic reproduced 57 detections over 57 frames containing both detections and ground truth. The median nearest-center offset was 39.9 px and the median detection-to-ground-truth area ratio was 14.3%. Cuboid yaw was within ±60° toward the camera axis for 100 of 481 projected sign observations. The checks confirmed ring_front_center intrinsics and extrinsics, nearest timestamps within 11.15 ms and ego-motion compensation. [Stop-sign diagnostic](results/distance_validation/av2_stop_sign_diagnostic.json)
+**Stop sign.** The IoU check produced zero matches because the detector boxes cover the sign face and the projected AV2 cuboid includes the pole. For the containment check, a detection qualifies when at least 80% of its area lies inside a projected GT box with yaw within ±60° toward the camera axis. If several GT boxes qualify, we choose the nearest box center. [IoU diagnostic](results/distance_validation/av2_stop_sign_diagnostic.json)
+
+On one log, 56 matches came from one tracked sign. MAE was 3.15 m, median absolute percentage error was 9.52%, and signed bias was -3.13 m (-9.06%). [Containment results](results/distance_validation/av2_stop_sign_containment.json)
 
 ![Estimated versus reference depth in the primary AV2 check](results/distance_validation/av2_scatter.png)
 
