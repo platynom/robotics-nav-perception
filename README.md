@@ -39,6 +39,8 @@ robotics-nav-perception/
 
 ## 2. Dataset Rationale & BDD100K Schema Audit
 
+See [dataset sources and frame IDs](docs/DATA_SOURCES.md) and the [local figure reproduction script](scripts/reproduce_figures.py).
+
 ### BDD100K Label Schema Gap
 Programmatic auditing of `dgural/bdd100k` (`samples.json`, 10,000 validation frames — see [`results/label_check/bdd100k_schema_audit.json`](results/label_check/bdd100k_schema_audit.json)) confirmed **13 unique labels**: `car` (102,837), `traffic sign` (34,724), `traffic light` (26,884), `pedestrian` (13,425), `truck` (4,243), `bus` (1,660), `bicycle` (1,039), `rider` (658), `motorcycle` (460), `other vehicle` (85), `train` (15), `trailer` (2), and `other person` (1).
 
@@ -70,9 +72,11 @@ All candidate images were filtered (`bbox >= 12x12 px`, `area >= 144 px^2`), ded
 
 Zero empty label files, zero corrupt label files, and zero corrupt images. Random 25-sample visual inspection grids:
 
-| Cones (`25` samples) | Barriers (`25` samples) | Stop Signs (`25` samples) |
-| :---: | :---: | :---: |
-| ![Cone overlays](results/label_check/grid_cone.png) | ![Barrier overlays](results/label_check/grid_barrier.png) | ![Stop Sign overlays](results/label_check/grid_stop_sign.png) |
+| Cones (`25` samples) | Barriers (`25` samples) |
+| :---: | :---: |
+| ![Cone overlays](results/label_check/grid_cone.png) | ![Barrier overlays](results/label_check/grid_barrier.png) |
+
+Stop-sign overlay grid: the COCO train2017 frames are listed in the [frame inventory](docs/DATA_SOURCES.md#dataset-sources-and-local-figure-reproduction). Reproduce with `python scripts/reproduce_figures.py --dataset <local-yolo-root> --figure results/label_check/grid_stop_sign.png`.
 
 ---
 
@@ -160,9 +164,11 @@ Full 75-row table: [`results/distance/sensitivity_table.md`](results/distance/se
 | `stop_sign` | 10.0 | 10.00 m (+0.00%) | 9.00 m (-10.00%) | 11.00 m (+10.00%) | 10.94 m (+9.41%) | 9.21 m (-7.92%) |
 
 ### Sample Distance Annotations (`results/distance/`)
-| Multi-Cone Scene | Truncated Barrier + Cone | Stop Sign |
-| :---: | :---: | :---: |
-| ![Cone distances](results/distance/rw_boston_2bdb5a72602342a5991b402beb8b7ab4_000000_23160_annotated.jpg) | ![Barrier distances](results/distance/rw_boston_2d8e13b1a8304d8395dcf6479ca61814_000006_00600_annotated.jpg) | ![Stop sign distances](results/distance/coco_train2017_000000009091_annotated.jpg) |
+| Multi-Cone Scene | Truncated Barrier + Cone |
+| :---: | :---: |
+| ![Cone distances](results/distance/rw_boston_2bdb5a72602342a5991b402beb8b7ab4_000000_23160_annotated.jpg) | ![Barrier distances](results/distance/rw_boston_2d8e13b1a8304d8395dcf6479ca61814_000006_00600_annotated.jpg) |
+
+Stop-sign distance overlay uses COCO train2017 frame `000000009091.jpg`. Reproduce with `python scripts/reproduce_figures.py --dataset <local-yolo-root> --figure results/distance/coco_train2017_000000009091_annotated.jpg`.
 
 ---
 
@@ -206,9 +212,11 @@ TensorRT INT8 on the T4 ran at **6.71×** PyTorch FP32 throughput with **-1.60 m
 | ![Throughput comparison](results/benchmark/latency_fps_comparison.png) | ![Pareto plot](results/benchmark/pareto_map_vs_fps.png) |
 
 ### Before vs. After Optimization Samples (`results/benchmark/before_after/`)
-| Roadwork Cones & Barrier | Stop Sign |
-| :---: | :---: |
-| ![Before/after roadwork](results/benchmark/before_after/compare_06_rw_boston_10cb4a5e9c0740c8a6ff092bae0d4873_000000_11670.jpg) | ![Before/after stop sign](results/benchmark/before_after/compare_00_coco_train2017_000000005669.jpg) |
+| Roadwork Cones & Barrier |
+| :---: |
+| ![Before/after roadwork](results/benchmark/before_after/compare_06_rw_boston_10cb4a5e9c0740c8a6ff092bae0d4873_000000_11670.jpg) |
+
+Optimization panels use COCO train2017 frame `000000005669.jpg`. Reproduce with `python scripts/reproduce_figures.py --dataset <local-yolo-root> --figure results/benchmark/before_after/compare_00_coco_train2017_000000005669.jpg --onnx-int8 <onnx> --openvino-int8 <openvino> --pruned <pt>`.
 
 ---
 

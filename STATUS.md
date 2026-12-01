@@ -92,3 +92,7 @@ Phone validation: added the calibrated photo CLI and camera template. A syntheti
 - **CPU-Only Execution & Adjusted Schedule**: GTX 1650 Ti Driver 517.00 + Windows Smart App Control prevented `torch==2.0.1+cu117` CUDA execution; trained on CPU (`torch==2.11.0+cpu`, 6 threads, RAM cache) at `train_imgsz=512` while evaluating/benchmarking strictly at `imgsz=640`. Secondary `yolo11s` training omitted due to CPU budget (speed/size ref benchmarked instead).
 
 ## Open Issues
+
+## Dataset figure release cleanup
+
+- Removed 81 BDD100K, COCO, and mixed-source image paths from history. The dataset source inventory records recoverable frame IDs and limitations of the saved augmented contact sheets. README figure references point to the local reproduction tool. Benchmark and accuracy records were preserved.
