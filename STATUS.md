@@ -111,3 +111,4 @@ Phone validation: added the calibrated photo CLI and camera template. A syntheti
 ## External distance validation
 
 - Ran frozen YOLO11s on CPU against projected LiDAR-supported cuboids from five Argoverse 2 Sensor validation logs. Added matched and eligible counts, MAE and median absolute percentage error, depth bins, and the numerical observation CSV. Construction barrels are labeled as a proxy. Removed the locally downloaded dataset.
+- Ran the AV2 stop-sign and barrel follow-up on CPU at IoU 0.30 and 0.50. Recorded detection counts and signed bias, added bias to the earlier results, and removed the temporary AV2 data.

@@ -21,30 +21,40 @@
           "n": 189,
           "tracks": 19,
           "mae_m": 1.5631623860031554,
-          "median_abs_percent": 21.887801448731157
+          "median_abs_percent": 21.887801448731157,
+          "bias_m": -1.5631623860031554,
+          "bias_percent": -21.986840539400802
         },
         "10–20 m": {
           "eligible": 556,
           "n": 468,
           "tracks": 30,
           "mae_m": 3.403485559083254,
-          "median_abs_percent": 22.474213335160172
+          "median_abs_percent": 22.474213335160172,
+          "bias_m": -3.403485559083254,
+          "bias_percent": -22.129632650978625
         },
         "20–40 m": {
           "eligible": 1154,
           "n": 684,
           "tracks": 30,
           "mae_m": 6.275460348861722,
-          "median_abs_percent": 22.952486730037165
+          "median_abs_percent": 22.952486730037165,
+          "bias_m": -6.2754603488617215,
+          "bias_percent": -22.540605467970533
         },
         ">40 m": {
           "eligible": 1229,
           "n": 26,
           "tracks": 10,
           "mae_m": 10.412745893563777,
-          "median_abs_percent": 27.027512561541002
+          "median_abs_percent": 27.027512561541002,
+          "bias_m": -10.282614836042734,
+          "bias_percent": -22.840685535140288
         }
-      }
+      },
+      "bias_m": -4.716921577881557,
+      "bias_percent": -22.32905113870537
     },
     "barrier": {
       "eligible": 8802,
@@ -58,30 +68,40 @@
           "n": 0,
           "tracks": 0,
           "mae_m": null,
-          "median_abs_percent": null
+          "median_abs_percent": null,
+          "bias_m": null,
+          "bias_percent": null
         },
         "10–20 m": {
           "eligible": 758,
           "n": 0,
           "tracks": 0,
           "mae_m": null,
-          "median_abs_percent": null
+          "median_abs_percent": null,
+          "bias_m": null,
+          "bias_percent": null
         },
         "20–40 m": {
           "eligible": 2324,
           "n": 0,
           "tracks": 0,
           "mae_m": null,
-          "median_abs_percent": null
+          "median_abs_percent": null,
+          "bias_m": null,
+          "bias_percent": null
         },
         ">40 m": {
           "eligible": 5525,
           "n": 0,
           "tracks": 0,
           "mae_m": null,
-          "median_abs_percent": null
+          "median_abs_percent": null,
+          "bias_m": null,
+          "bias_percent": null
         }
-      }
+      },
+      "bias_m": null,
+      "bias_percent": null
     },
     "stop_sign": {
       "eligible": 975,
@@ -95,30 +115,40 @@
           "n": 0,
           "tracks": 0,
           "mae_m": null,
-          "median_abs_percent": null
+          "median_abs_percent": null,
+          "bias_m": null,
+          "bias_percent": null
         },
         "10–20 m": {
           "eligible": 23,
           "n": 0,
           "tracks": 0,
           "mae_m": null,
-          "median_abs_percent": null
+          "median_abs_percent": null,
+          "bias_m": null,
+          "bias_percent": null
         },
         "20–40 m": {
           "eligible": 296,
           "n": 0,
           "tracks": 0,
           "mae_m": null,
-          "median_abs_percent": null
+          "median_abs_percent": null,
+          "bias_m": null,
+          "bias_percent": null
         },
         ">40 m": {
           "eligible": 656,
           "n": 0,
           "tracks": 0,
           "mae_m": null,
-          "median_abs_percent": null
+          "median_abs_percent": null,
+          "bias_m": null,
+          "bias_percent": null
         }
-      }
+      },
+      "bias_m": null,
+      "bias_percent": null
     }
   },
   "protocol": {

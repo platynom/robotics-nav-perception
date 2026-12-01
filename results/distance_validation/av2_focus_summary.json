@@ -1,0 +1,168 @@
+{
+  "validation_logs": [
+    "15ec0778-826e-3ed7-9775-54fbf66997f4",
+    "7e4d67b3-c3cc-3288-afe5-043602ea3c70",
+    "e1d68dde-22a9-3918-a526-0850b21ff2eb",
+    "1f434d15-8745-3fba-9c3e-ccb026688397",
+    "d3ca0450-2167-38fb-b34b-449741cb38f3"
+  ],
+  "downloaded_bytes": 557133749,
+  "checkpoint_sha256": "4bde1c1645381138e41b58cb17a955f12f02dcec2e81cf8ce4d3754605db0303",
+  "paired_camera_frames": 783,
+  "selection": "Alternate top remaining log by visible stop-sign or barrel box count, starting with stop signs.",
+  "protocol": {
+    "reported_iou": 0.3,
+    "comparison_iou": 0.5,
+    "device": "cpu",
+    "detector_input_size": 640,
+    "min_detection_confidence": 0.3,
+    "max_camera_annotation_offset_ms": 25,
+    "min_projected_height_px": 20
+  },
+  "classes": {
+    "cone": {
+      "gt_boxes": 63,
+      "detections": 41,
+      "matches_iou_030": 27,
+      "matches_iou_050": 27,
+      "mae_m": 2.3634535305144295,
+      "bias_m": -2.3634535305144295,
+      "bias_percent": -12.743992771119604,
+      "median_abs_percent": 12.21690637699075,
+      "bins": {
+        "0–10 m": {
+          "gt_boxes": 5,
+          "matches_iou_030": 4,
+          "matches_iou_050": 4,
+          "mae_m": 1.2325662809970863,
+          "bias_m": -1.2325662809970863,
+          "bias_percent": -14.443367640528486,
+          "median_abs_percent": 13.952885016737508
+        },
+        "10–20 m": {
+          "gt_boxes": 12,
+          "matches_iou_030": 12,
+          "matches_iou_050": 12,
+          "mae_m": 1.7053285195495216,
+          "bias_m": -1.7053285195495216,
+          "bias_percent": -11.573225643580628,
+          "median_abs_percent": 11.732374889899166
+        },
+        "20–40 m": {
+          "gt_boxes": 19,
+          "matches_iou_030": 11,
+          "matches_iou_050": 11,
+          "mae_m": 3.4926398150279083,
+          "bias_m": -3.4926398150279083,
+          "bias_percent": -13.40323877592253,
+          "median_abs_percent": 12.732230872222534
+        },
+        ">40 m": {
+          "gt_boxes": 27,
+          "matches_iou_030": 0,
+          "matches_iou_050": 0,
+          "mae_m": null,
+          "bias_m": null,
+          "bias_percent": null,
+          "median_abs_percent": null
+        }
+      }
+    },
+    "barrier": {
+      "gt_boxes": 7312,
+      "detections": 102,
+      "matches_iou_030": 10,
+      "matches_iou_050": 0,
+      "mae_m": 7.585896183275,
+      "bias_m": 0.672467539422354,
+      "bias_percent": -2.662529266221214,
+      "median_abs_percent": 19.172171213992936,
+      "bins": {
+        "0–10 m": {
+          "gt_boxes": 21,
+          "matches_iou_030": 0,
+          "matches_iou_050": 0,
+          "mae_m": null,
+          "bias_m": null,
+          "bias_percent": null,
+          "median_abs_percent": null
+        },
+        "10–20 m": {
+          "gt_boxes": 321,
+          "matches_iou_030": 1,
+          "matches_iou_050": 0,
+          "mae_m": 1.9996442430386185,
+          "bias_m": -1.9996442430386185,
+          "bias_percent": -18.990998455634106,
+          "median_abs_percent": 18.990998455634106
+        },
+        "20–40 m": {
+          "gt_boxes": 2243,
+          "matches_iou_030": 5,
+          "matches_iou_050": 0,
+          "mae_m": 5.976234360925307,
+          "bias_m": 2.0346714737317706,
+          "bias_percent": 2.204146337684244,
+          "median_abs_percent": 19.353343972351766
+        },
+        ">40 m": {
+          "gt_boxes": 4727,
+          "matches_iou_030": 4,
+          "matches_iou_050": 0,
+          "mae_m": 10.99453644627121,
+          "bias_m": -0.3622594328491733,
+          "bias_percent": -4.663756473749814,
+          "median_abs_percent": 16.457316860489367
+        }
+      }
+    },
+    "stop_sign": {
+      "gt_boxes": 1195,
+      "detections": 293,
+      "matches_iou_030": 0,
+      "matches_iou_050": 0,
+      "mae_m": null,
+      "bias_m": null,
+      "bias_percent": null,
+      "median_abs_percent": null,
+      "bins": {
+        "0–10 m": {
+          "gt_boxes": 0,
+          "matches_iou_030": 0,
+          "matches_iou_050": 0,
+          "mae_m": null,
+          "bias_m": null,
+          "bias_percent": null,
+          "median_abs_percent": null
+        },
+        "10–20 m": {
+          "gt_boxes": 76,
+          "matches_iou_030": 0,
+          "matches_iou_050": 0,
+          "mae_m": null,
+          "bias_m": null,
+          "bias_percent": null,
+          "median_abs_percent": null
+        },
+        "20–40 m": {
+          "gt_boxes": 308,
+          "matches_iou_030": 0,
+          "matches_iou_050": 0,
+          "mae_m": null,
+          "bias_m": null,
+          "bias_percent": null,
+          "median_abs_percent": null
+        },
+        ">40 m": {
+          "gt_boxes": 811,
+          "matches_iou_030": 0,
+          "matches_iou_050": 0,
+          "mae_m": null,
+          "bias_m": null,
+          "bias_percent": null,
+          "median_abs_percent": null
+        }
+      }
+    }
+  }
+}

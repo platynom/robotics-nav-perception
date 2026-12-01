@@ -188,19 +188,23 @@ Loose boxes bias pinhole distances low and tight or clipped boxes bias them high
 
 ### Distance validation (Argoverse 2)
 
-We selected five Sensor validation logs for eligible ground-truth track coverage before running the frozen YOLO11s on CPU. Front-center camera frames are paired to the nearest cuboid timestamp within 25 ms, with ego-motion compensation from interpolated poses. LiDAR-supported cuboids are projected with each log’s calibration. Their clipped projections must be at least 20 px tall, and reference depth is the camera-frame z coordinate of the cuboid center.
+The CPU follow-up selected five Sensor validation logs by alternating the highest remaining count of visible stop-sign and barrel cuboids, starting with stop signs. The frozen YOLO11s and distance priors were held fixed. Front-center camera frames were paired to the nearest annotation timestamp within 25 ms, with ego-motion compensation from interpolated poses. Ground truth uses LiDAR-supported cuboids projected with each log’s calibration, clipped to the image and at least 20 px tall. Reference distance is the cuboid center’s camera-frame z.
 
-The estimator uses calibrated focal lengths and principal point, plus camera pitch and height relative to the nominal ego plane. Matches are one-to-one by class and require IoU ≥ 0.50. A construction barrel is a proxy for the barrier class. The ground can depart from the nominal plane, physical object dimensions can differ from the estimator’s priors, and imperfect boxes and partial occlusion affect the estimates.
+The estimator uses calibrated intrinsics and camera pitch and height relative to the nominal ego plane. We report distance errors at **IoU ≥ 0.30** because projected cuboids can be looser than the detector boxes. The CSV also records independent, one-to-one same-class matches at IoU ≥ 0.50. Detection counts include all predictions at confidence ≥ 0.30 after NMS in the paired frames. Construction barrels serve as a barrier proxy.
 
-| Class | Matched / eligible | Matched tracks | MAE (m) | Median absolute error (%) |
-| --- | ---: | ---: | ---: | ---: |
-| Cone | 1367 / 3166 | 36 | 4.72 | 22.57 |
-| Barrier (barrel proxy) | 0 / 8802 | 0 | Unavailable | Unavailable |
-| Stop sign | 0 / 975 | 0 | Unavailable | Unavailable |
+| Class | GT boxes | Detections | Matches ≥0.30 | Matches ≥0.50 | MAE (m) | Bias (m) | Bias (%) | Median abs. error (%) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Cone | 63 | 41 | 27 | 27 | 2.36 | -2.36 | -12.74 | 12.22 |
+| Barrier (barrel proxy) | 7312 | 102 | 10 | 0 | 7.59 | +0.67 | -2.66 | 19.17 |
+| Stop sign | 1195 | 293 | 0 | 0 | — | — | — | — |
 
-Errors describe matched detections from five selected logs. A track may contribute several observations. Missed detections count toward eligibility. The summary reports the 0–10, 10–20, and 20–40 m bins and observations beyond 40 m. The tall AV2 stop-sign cuboids are consistent with including the post, which can reduce IoU with sign-face detections. [Binned metrics](results/distance_validation/av2_summary.json) · [Observation CSV](results/distance_validation/av2_matches.csv) · [Argoverse 2 Sensor](https://argoverse.github.io/user-guide/datasets/sensor.html)
+Bias is the mean of estimated depth minus reference depth, in meters or as a percentage of each reference depth. Error statistics describe matched detections, and a track may contribute several observations. Tall stop-sign cuboids can include the post, which can reduce IoU with sign-face detections. [Binned metrics](results/distance_validation/av2_focus_summary.json) · [Object matches at both gates](results/distance_validation/av2_focus_matches.csv) · [Frame-level detection counts](results/distance_validation/av2_focus_frames.csv) · [Argoverse 2 Sensor](https://argoverse.github.io/user-guide/datasets/sensor.html)
 
-![Estimated versus reference depth for matched AV2 detections](results/distance_validation/av2_scatter.png)
+The earlier five-log check at IoU ≥ 0.50 had 1,367 cone matches, 4.72 m MAE, -4.72 m (-22.33%) bias and 22.57% median absolute error. [Earlier metrics](results/distance_validation/av2_summary.json) · [Earlier observation CSV](results/distance_validation/av2_matches.csv)
+
+The 0.71 m cone height prior is the likely cause of the cone distance bias.
+
+![Estimated versus reference depth in the earlier AV2 check](results/distance_validation/av2_scatter.png)
 
 ### Phone-photo validation protocol
 
