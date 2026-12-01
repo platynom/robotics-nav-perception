@@ -118,12 +118,27 @@ On the `test` split (`conf >= 0.25`, `IoU >= 0.50`), there were `176` false posi
 
 ### YOLO11s upgrade
 
-| Model | Val mAP50 / mAP50–95 | Test mAP50 / mAP50–95 | Test cone AP50 | Test barrier AP50 | Test stop-sign AP50 | OpenVINO INT8 FPS (i7-10750H) | TRT FP16 FPS (Tesla T4) | TRT INT8 FPS (Tesla T4) | TRT INT8 FPS (NVIDIA L4) |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| YOLO11n | 0.6022 / 0.3904 | 0.6328 / 0.4216 | 0.6335 | 0.3418 | 0.9232 | 43.83 | 530.59 | 614.85 | — |
-| YOLO11s | 0.6927 / 0.5131 | 0.7314 / 0.5347 | UNAVAILABLE | UNAVAILABLE | UNAVAILABLE | 20.07 | 320.32 | 482.80 | 1110.10 |
+| Model | Val mAP50 / mAP50–95 | Test mAP50 / mAP50–95 | OpenVINO INT8 FPS (i7-10750H) | TRT FP16 FPS (Tesla T4) | TRT INT8 FPS (Tesla T4) | TRT INT8 FPS (NVIDIA L4) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| YOLO11n | 0.6022 / 0.3904 | 0.6328 / 0.4216 | 43.83 | 530.59 | 614.85 | — |
+| YOLO11s | 0.6927 / 0.5131 | 0.7314 / 0.5347 | 20.07 | 320.32 | 482.80 | 1110.10 |
 
-Accuracy columns report PyTorch checkpoint metrics. The INT8 measurements used batch 1 at 640 × 640 with 50 warm-up passes and 300 timed passes. Compare FPS within each GPU column. Cross-GPU FPS is not comparable. YOLO11s retained only aggregate scores from its one test run, so its per-class scores are unavailable. Barrier AP50 is lowest for YOLO11n because the detector merges or splits interlocking segments and often misses slender rails and distant barriers under about 15 px at 640 px input.
+Accuracy columns report the original PyTorch checkpoint metrics. The INT8 benchmarks used batch 1 at 640 × 640 with 50 warm-up passes and 300 timed passes. Compare FPS within each GPU column.
+
+#### Per-class checkpoint accuracy
+
+| Split | Class | YOLO11n AP50 / AP50–95 | YOLO11s AP50 / AP50–95 |
+| --- | --- | ---: | ---: |
+| val | cone | 0.6160 / 0.3405 | 0.7288 / 0.4370 |
+| val | barrier | 0.3093 / 0.1487 | 0.4376 / 0.2820 |
+| val | stop sign | 0.8812 / 0.6819 | 0.9115 / 0.8205 |
+| test | cone | 0.6335 / 0.3474 | 0.7825 / 0.4677 |
+| test | barrier | 0.3418 / 0.1759 | 0.4724 / 0.2902 |
+| test | stop sign | 0.9232 / 0.7415 | 0.9406 / 0.8484 |
+
+The frozen YOLO11s checkpoint was evaluated on CPU for the per-class report. [CPU metrics](results/eval/yolo11s_cpu_metrics.json)
+
+Barrier AP50 is lowest for both models, and the documented YOLO11n failures include merged or split boxes along interlocking segments, missed slender rails, and missed distant barriers under about 15 px at 640 px input. [Failure analysis](results/eval/failure_analysis.md)
 
 YOLO11s cleared the 0.410 validation mAP50–95 threshold and ran one test evaluation. After INT8 calibration, validation mAP50 / mAP50–95 was 0.6828 / 0.4975 with TensorRT and 0.6160 / 0.4011 with OpenVINO. [Colab run summary](https://drive.google.com/file/d/1ejlfPMSu4zh-5F7DE5W9AXThbxOJmFYl/view) · [Tesla T4 benchmark](results/benchmark/yolo11s_t4.json)
 

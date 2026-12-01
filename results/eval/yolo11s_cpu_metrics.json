@@ -1,0 +1,63 @@
+{
+  "model": "YOLO11s",
+  "checkpoint_sha256": "4bde1c1645381138e41b58cb17a955f12f02dcec2e81cf8ce4d3754605db0303",
+  "ultralytics": "8.3.100",
+  "torch": "2.11.0+cpu",
+  "dataset": "data/processed/yolo_dataset/data.yaml",
+  "evaluation": {
+    "imgsz": 640,
+    "device": "cpu",
+    "conf": 0.001,
+    "iou": 0.7,
+    "batch": 1,
+    "half": false,
+    "workers": 0,
+    "plots": false,
+    "verbose": false
+  },
+  "selection_or_tuning": false,
+  "splits": {
+    "val": {
+      "map50": 0.6926,
+      "map50_95": 0.5131,
+      "precision": 0.7186,
+      "recall": 0.6697,
+      "per_class": {
+        "cone": {
+          "map50": 0.7288,
+          "map50_95": 0.437
+        },
+        "barrier": {
+          "map50": 0.4376,
+          "map50_95": 0.282
+        },
+        "stop_sign": {
+          "map50": 0.9115,
+          "map50_95": 0.8205
+        }
+      },
+      "images": 305
+    },
+    "test": {
+      "map50": 0.7318,
+      "map50_95": 0.5354,
+      "precision": 0.7452,
+      "recall": 0.7095,
+      "per_class": {
+        "cone": {
+          "map50": 0.7825,
+          "map50_95": 0.4677
+        },
+        "barrier": {
+          "map50": 0.4724,
+          "map50_95": 0.2902
+        },
+        "stop_sign": {
+          "map50": 0.9406,
+          "map50_95": 0.8484
+        }
+      },
+      "images": 305
+    }
+  }
+}

@@ -102,3 +102,4 @@ Phone validation: added the calibrated photo CLI and camera template. A syntheti
 - Verified the rewritten GitHub branches and tags. GitHub still serves excluded content by an old commit SHA, so visibility remains private.
 - Set YOLO11s as the demo default with the saved Drive checkpoint and kept YOLO11n as the bundled CPU/edge option. Regenerated the annotated demo using the retained ROADWork frame. Neither model was reevaluated on the test split. No phone-check photos were present, so the README reports sensitivity.
 - YOLO11s T4 TensorRT FP16 / INT8 were 320.32 / 482.80 FPS. Colab balance change was 0.45 compute units, including recovery from the initial upload-path mismatch. The T4 runtime was unassigned.
+- Ran a CPU-only AP audit of the frozen YOLO11s checkpoint on val and test with no tuning or selection. Test barrier AP50 / AP50–95 was 0.4724 / 0.2902, versus 0.3418 / 0.1759 for YOLO11n. See [the CPU metrics](results/eval/yolo11s_cpu_metrics.json).
