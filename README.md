@@ -98,6 +98,19 @@ On the `test` split (`conf >= 0.25`, `IoU >= 0.50`), there were `176` false posi
 
 ![Test Failure Grid](results/eval/failure_grid.png)
 
+### YOLO11s upgrade
+
+| Model | Val mAP50 / mAP50–95 | Test mAP50 / mAP50–95 | OpenVINO INT8 CPU FPS (Core i7-10750H) | TensorRT INT8 GPU FPS |
+| --- | ---: | ---: | ---: | ---: |
+| YOLO11n | 0.6022 / 0.3904 | 0.6328 / 0.4216 | 43.83 | 614.85 (NVIDIA Tesla T4) |
+| YOLO11s | 0.6927 / 0.5131 | 0.7314 / 0.5347 | 20.07 | 1110.10 (NVIDIA L4) |
+
+Accuracy columns report PyTorch checkpoint metrics. The INT8 measurements used batch 1 at 640 × 640 with 50 warm-up passes and 300 timed passes. The GPU measurements used different hardware.
+
+YOLO11s cleared the 0.410 validation mAP50–95 threshold and ran one test evaluation. After INT8 calibration, validation mAP50 / mAP50–95 was 0.6828 / 0.4975 with TensorRT and 0.6160 / 0.4011 with OpenVINO. [Colab run summary](https://drive.google.com/file/d/1ejlfPMSu4zh-5F7DE5W9AXThbxOJmFYl/view)
+
+The default inference demo uses the repository YOLO11n checkpoint. To run YOLO11s, download the saved checkpoint and pass it to the inference script with the `--weights` option. [YOLO11s checkpoint](https://drive.google.com/file/d/1se6Ns0IblSpq_tBOYmeP0ZT5XuH0uHMl/view)
+
 ---
 
 ## 4. Geometric Distance Estimation
