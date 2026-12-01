@@ -23,15 +23,15 @@ from src.optimize.benchmark import _render_before_after  # noqa: E402
 
 def load_figures() -> dict[str, list[str]]:
     rows = (ROOT / "docs/DATA_SOURCES.md").read_text(encoding="utf-8").splitlines()
-    return {
-        fields[0].strip().strip("`"): re.findall(r"`([^`]+)`", fields[3])
-        for line in rows
-        if line.startswith("| `results/")
-        for fields in [line.strip("|").split("|")]
-    }
+    figures = {}
+    for line in rows:
+        if line.startswith("| `results/"):
+            path, _, _, frames = line.strip("|").split("|")
+            figures[path.strip().strip("`")] = re.findall(r"`([^`]+)`", frames)
+    return figures
 
 
-def render_labels(images: list[Path], output: Path) -> None:
+def render_labels(images: list[Path], output: Path, *, batch: bool) -> None:
     cfg = load_yaml(ROOT / "configs/dataset.yaml")
     names = {int(key): name for key, name in cfg["dataset"]["classes"].items()}
     tiles = []
@@ -43,10 +43,12 @@ def render_labels(images: list[Path], output: Path) -> None:
                 cls, x, y, w, h = line.split()
                 boxes.append((int(cls), float(x), float(y), float(w), float(h)))
         tiles.append(_draw_overlay(image, boxes, names))
-    write_grid(tiles, output)
+    write_grid(tiles, output, column_major=batch)
 
 
-def write_grid(tiles: list[np.ndarray], output: Path) -> None:
+def write_grid(
+    tiles: list[np.ndarray], output: Path, *, column_major: bool = False
+) -> None:
     if len(tiles) == 1:
         canvas = tiles[0]
     else:
@@ -54,7 +56,10 @@ def write_grid(tiles: list[np.ndarray], output: Path) -> None:
         rows = math.ceil(len(tiles) / cols)
         canvas = np.zeros((rows * 240, cols * 384, 3), dtype=np.uint8)
         for index, tile in enumerate(tiles):
-            row, col = divmod(index, cols)
+            if column_major:
+                col, row = divmod(index, rows)
+            else:
+                row, col = divmod(index, cols)
             canvas[row * 240 : (row + 1) * 240, col * 384 : (col + 1) * 384] = cv2.resize(
                 tile, (384, 240)
             )
@@ -64,8 +69,9 @@ def write_grid(tiles: list[np.ndarray], output: Path) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
+    figures = load_figures()
     parser.add_argument("--dataset", type=Path, required=True, help="Prepared dataset root")
-    parser.add_argument("--figure", required=True, choices=load_figures())
+    parser.add_argument("--figure", required=True, choices=figures)
     parser.add_argument("--out", type=Path, default=ROOT / "results/reproduced")
     parser.add_argument("--weights", type=Path, default=ROOT / "weights/yolo11n_best.pt")
     parser.add_argument("--onnx-int8", type=Path)
@@ -77,7 +83,7 @@ def main() -> None:
         for image in (args.dataset / "images").glob("*/*")
         if image.suffix.lower() in {".jpg", ".jpeg", ".png"}
     }
-    ids = load_figures()[args.figure]
+    ids = figures[args.figure]
     if not ids:
         parser.error("The historical figure has no recoverable frame IDs.")
     missing = set(ids) - local.keys()
@@ -88,6 +94,7 @@ def main() -> None:
     output.parent.mkdir(parents=True, exist_ok=True)
     train_cfg = ROOT / "configs/train.yaml"
     distance_cfg = ROOT / "configs/distance.yaml"
+    batch = "_batch" in output.name
 
     if "/before_after/" in args.figure:
         if not all([args.onnx_int8, args.openvino_int8, args.pruned]):
@@ -108,9 +115,11 @@ def main() -> None:
             images, output.parent / output.stem, train_cfg, distance_cfg,
             weights_override=str(args.weights.resolve()), device="cpu",
         )
-        write_grid([cv2.imread(result["output"]) for result in rendered], output)
+        write_grid(
+            [cv2.imread(result["output"]) for result in rendered], output, column_major=batch
+        )
     else:
-        render_labels(images, output)
+        render_labels(images, output, batch=batch)
     print(output)
 
 

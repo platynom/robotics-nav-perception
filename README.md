@@ -90,7 +90,7 @@ Zero empty label files, zero corrupt label files, and zero corrupt images. Rando
 | :---: | :---: |
 | ![Cone overlays](results/label_check/grid_cone.png) | ![Barrier overlays](results/label_check/grid_barrier.png) |
 
-Stop-sign overlay grid: the COCO train2017 frames are listed in the [frame inventory](docs/DATA_SOURCES.md#dataset-sources-and-local-figure-reproduction). Reproduce with `python scripts/reproduce_figures.py --dataset <local-yolo-root> --figure results/label_check/grid_stop_sign.png`.
+Stop-sign overlay grid: the COCO train2017 frames are listed in the [frame inventory](docs/DATA_SOURCES.md#dataset-sources-and-local-figure-reproduction). Reproduce with `python scripts/reproduce_figures.py --dataset data/processed/yolo_dataset --figure results/label_check/grid_stop_sign.png`.
 
 ---
 
@@ -112,7 +112,7 @@ Starting from COCO-pretrained **YOLO11n** (`2.59M` params, `6.4 GFLOPs`), we tra
 | **Test (Single-Use Eval)** | **0.6328** | **0.4216** | 0.6695 | 0.6112 | **0.6335** | **0.3418** | **0.9232** |
 
 ### Failure-Case Analysis
-On the `test` split (`conf >= 0.25`, `IoU >= 0.50`), there were `176` false positives, `280` false negatives, and only `2` cross-class confusions (`barrier->cone`). Barrier AP is lowest because the detector merges or splits boxes along interlocking barriers, misses slender rails, and misses distant barriers under about 15 px at 640 px input. [`Failure analysis`](results/eval/failure_analysis.md)
+On the `test` split (`conf >= 0.25`, `IoU >= 0.50`), there were `176` false positives, `280` false negatives, and only `2` cross-class confusions (`barrier->cone`). [`Failure analysis`](results/eval/failure_analysis.md)
 
 ![Test Failure Grid](results/eval/failure_grid.png)
 
@@ -123,11 +123,11 @@ On the `test` split (`conf >= 0.25`, `IoU >= 0.50`), there were `176` false posi
 | YOLO11n | 0.6022 / 0.3904 | 0.6328 / 0.4216 | 0.6335 | 0.3418 | 0.9232 | 43.83 | 530.59 | 614.85 | — |
 | YOLO11s | 0.6927 / 0.5131 | 0.7314 / 0.5347 | UNAVAILABLE | UNAVAILABLE | UNAVAILABLE | 20.07 | Pending | Pending | 1110.10 |
 
-Accuracy columns report PyTorch checkpoint metrics. The INT8 measurements used batch 1 at 640 × 640 with 50 warm-up passes and 300 timed passes. Compare FPS within each GPU column. Cross-GPU FPS is not comparable. YOLO11s retained only aggregate scores from its one test run, so its per-class scores are unavailable. Barrier AP50 is the lowest for YOLO11n because interlocking segments are easily merged or split, and distant barriers are often missed.
+Accuracy columns report PyTorch checkpoint metrics. The INT8 measurements used batch 1 at 640 × 640 with 50 warm-up passes and 300 timed passes. Compare FPS within each GPU column. Cross-GPU FPS is not comparable. YOLO11s retained only aggregate scores from its one test run, so its per-class scores are unavailable. Barrier AP50 is lowest for YOLO11n because the detector merges or splits interlocking segments and often misses slender rails and distant barriers under about 15 px at 640 px input.
 
 YOLO11s cleared the 0.410 validation mAP50–95 threshold and ran one test evaluation. After INT8 calibration, validation mAP50 / mAP50–95 was 0.6828 / 0.4975 with TensorRT and 0.6160 / 0.4011 with OpenVINO. [Colab run summary](https://drive.google.com/file/d/1ejlfPMSu4zh-5F7DE5W9AXThbxOJmFYl/view)
 
-The default inference demo uses the repository YOLO11n checkpoint. To run YOLO11s, download the saved checkpoint and pass it to the inference script with the `--weights` option. [YOLO11s checkpoint](https://drive.google.com/file/d/1se6Ns0IblSpq_tBOYmeP0ZT5XuH0uHMl/view)
+Set `YOLO11S_WEIGHTS` to use a checkpoint from a different local path. The [YOLO11s checkpoint](https://drive.google.com/file/d/1se6Ns0IblSpq_tBOYmeP0ZT5XuH0uHMl/view) has SHA-256 `4bde1c1645381138e41b58cb17a955f12f02dcec2e81cf8ce4d3754605db0303`.
 
 ---
 
@@ -197,7 +197,7 @@ Full 75-row table: [`results/distance/sensitivity_table.md`](results/distance/se
 | :---: | :---: |
 | ![Cone distances](results/distance/rw_boston_2bdb5a72602342a5991b402beb8b7ab4_000000_23160_annotated.jpg) | ![Barrier distances](results/distance/rw_boston_2d8e13b1a8304d8395dcf6479ca61814_000006_00600_annotated.jpg) |
 
-Stop-sign distance overlay uses COCO train2017 frame `000000009091.jpg`. Reproduce with `python scripts/reproduce_figures.py --dataset <local-yolo-root> --figure results/distance/coco_train2017_000000009091_annotated.jpg`.
+Stop-sign distance overlay uses COCO train2017 frame `000000009091.jpg`. Reproduce with `python scripts/reproduce_figures.py --dataset data/processed/yolo_dataset --figure results/distance/coco_train2017_000000009091_annotated.jpg`.
 
 ---
 
@@ -245,7 +245,7 @@ TensorRT INT8 on the T4 ran at **6.71×** PyTorch FP32 throughput with **-1.60 m
 | :---: |
 | ![Before/after roadwork](results/benchmark/before_after/compare_06_rw_boston_10cb4a5e9c0740c8a6ff092bae0d4873_000000_11670.jpg) |
 
-Optimization panels use COCO train2017 frame `000000005669.jpg`. Reproduce with `python scripts/reproduce_figures.py --dataset <local-yolo-root> --figure results/benchmark/before_after/compare_00_coco_train2017_000000005669.jpg --onnx-int8 <onnx> --openvino-int8 <openvino> --pruned <pt>`.
+Optimization panels use COCO train2017 frame `000000005669.jpg`. Reproduce with `python scripts/reproduce_figures.py --dataset data/processed/yolo_dataset --figure results/benchmark/before_after/compare_00_coco_train2017_000000005669.jpg --onnx-int8 results/benchmark/models/yolo11n_int8.onnx --openvino-int8 results/benchmark/models/yolo11n_best_int8_openvino_model --pruned results/benchmark/models/yolo11n_pruned.pt`.
 
 ---
 
