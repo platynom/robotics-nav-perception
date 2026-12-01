@@ -9,6 +9,9 @@ RUFF ?= $(if $(wildcard .venv/Scripts/ruff.exe),.venv/Scripts/ruff.exe,ruff)
 
 IMAGE ?= assets/sample_road.jpg
 OUT_DIR ?= results/infer
+MODEL ?= yolo11s
+YOLO11S_WEIGHTS ?= weights/yolo11s_best.pt
+INFER_WEIGHTS = $(if $(filter yolo11s,$(MODEL)),$(YOLO11S_WEIGHTS),weights/yolo11n_best.pt)
 
 .PHONY: setup data train eval infer benchmark extra test lint all
 
@@ -25,7 +28,8 @@ eval:
 	$(PYTHON) scripts/run_eval.py --config configs/train.yaml --dataset configs/dataset.yaml
 
 infer:
-	$(PYTHON) scripts/run_infer.py --image "$(IMAGE)" --out "$(OUT_DIR)" --train-config configs/train.yaml --distance-config configs/distance.yaml
+	$(if $(filter yolo11s yolo11n,$(MODEL)),,$(error MODEL must be yolo11s or yolo11n))
+	$(PYTHON) scripts/run_infer.py --image "$(IMAGE)" --out "$(OUT_DIR)" --weights "$(INFER_WEIGHTS)" --train-config configs/train.yaml --distance-config configs/distance.yaml
 
 benchmark:
 	$(PYTHON) scripts/run_benchmark.py --config configs/optimize.yaml --train-config configs/train.yaml --dataset configs/dataset.yaml --distance-config configs/distance.yaml

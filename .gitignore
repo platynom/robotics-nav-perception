@@ -20,6 +20,8 @@ results/benchmark/models/
 *.onnx.data
 yolo11n.pt
 yolo11s.pt
+/weights/yolo11s_best.pt
+/results/infer/
 
 # OS & IDE
 .DS_Store
@@ -44,10 +46,6 @@ Thumbs.db
 /results/train/yolo11n/stage1/train_batch2.jpg
 /results/train/yolo11n/stage1/val_batch0_labels.jpg
 /results/train/yolo11n/stage1/val_batch0_pred.jpg
-/results/train/yolo11n/stage1/val_batch1_labels.jpg
-/results/train/yolo11n/stage1/val_batch1_pred.jpg
-/results/train/yolo11n/stage1/val_batch2_labels.jpg
-/results/train/yolo11n/stage1/val_batch2_pred.jpg
 /results/train/yolo11n/stage2/train_batch0.jpg
 /results/train/yolo11n/stage2/train_batch1.jpg
 /results/train/yolo11n/stage2/train_batch2.jpg
@@ -56,10 +54,6 @@ Thumbs.db
 /results/train/yolo11n/stage2/train_batch920.jpg
 /results/train/yolo11n/stage2/val_batch0_labels.jpg
 /results/train/yolo11n/stage2/val_batch0_pred.jpg
-/results/train/yolo11n/stage2/val_batch1_labels.jpg
-/results/train/yolo11n/stage2/val_batch1_pred.jpg
-/results/train/yolo11n/stage2/val_batch2_labels.jpg
-/results/train/yolo11n/stage2/val_batch2_pred.jpg
 /results/train/yolo11n/stage3_balanced/train_batch0.jpg
 /results/train/yolo11n/stage3_balanced/train_batch1.jpg
 /results/train/yolo11n/stage3_balanced/train_batch2.jpg
@@ -72,7 +66,3 @@ Thumbs.db
 /results/train/yolo11n/stage3_balanced/val_640/val_batch1_pred.jpg
 /results/train/yolo11n/stage3_balanced/val_batch0_labels.jpg
 /results/train/yolo11n/stage3_balanced/val_batch0_pred.jpg
-/results/train/yolo11n/stage3_balanced/val_batch1_labels.jpg
-/results/train/yolo11n/stage3_balanced/val_batch1_pred.jpg
-/results/train/yolo11n/stage3_balanced/val_batch2_labels.jpg
-/results/train/yolo11n/stage3_balanced/val_batch2_pred.jpg

@@ -95,4 +95,9 @@ Phone validation: added the calibrated photo CLI and camera template. A syntheti
 
 ## Dataset figure release cleanup
 
-- Removed 81 BDD100K, COCO, and mixed-source image paths from history. The dataset source inventory records recoverable frame IDs and limitations of the saved augmented contact sheets. README figure references point to the local reproduction tool. Benchmark and accuracy records were preserved.
+- Removed 69 BDD100K, COCO, and mixed-source image paths from history. The dataset source inventory records recoverable frame IDs and limitations of the saved augmented contact sheets. The recovered frame IDs also confirmed 12 ROADWork-only contact sheets, which were kept. README figure references point to the local reproduction tool. Benchmark and accuracy records were preserved.
+
+## Reviewer release
+
+- Verified the rewritten GitHub branches and tags. GitHub still serves excluded content by an old commit SHA, so visibility remains private.
+- Set YOLO11s as the demo default with the saved Drive checkpoint and kept YOLO11n as the bundled CPU/edge option. Regenerated the annotated demo using the retained ROADWork frame. Neither model was reevaluated on the test split. No phone-check photos were present, so the README reports sensitivity.

@@ -2,11 +2,25 @@
 
 ## Results at a glance
 
-- **YOLO11n test mAP50 / mAP50–95 (Intel Core i7-10750H CPU)** — 0.6328 / 0.4216
-- **Best CPU throughput (Intel Core i7-10750H, OpenVINO INT8)** — 43.83 FPS
-- **Best GPU throughput (NVIDIA Tesla T4, TensorRT INT8)** — 614.85 FPS
+- **Test mAP50 / mAP50–95** — YOLO11s 0.7314 / 0.5347. YOLO11n 0.6328 / 0.4216. YOLO11n ran on Intel Core i7-10750H and YOLO11s on NVIDIA L4.
+- **Distance error** — No phone photos or measured depth. See the [pinhole sensitivity table](#distance-accuracy).
+- **Best CPU throughput** — 43.83 FPS, YOLO11n OpenVINO INT8 on Intel Core i7-10750H.
+- **Best recorded GPU throughput** — 1110.10 FPS, YOLO11s TensorRT INT8 on NVIDIA L4.
+- **Demo** — Place the [YOLO11s checkpoint](https://drive.google.com/file/d/1se6Ns0IblSpq_tBOYmeP0ZT5XuH0uHMl/view) at `weights/yolo11s_best.pt`, then run `make infer`. Use `make infer MODEL=yolo11n` for the bundled CPU/edge checkpoint.
 
-End-to-end modular perception pipeline for detecting navigation-critical road hazards (**`cone`**, **`barrier`**, **`stop_sign`**), estimating camera-to-object distances via monocular pinhole and ground-plane geometry, and optimizing inference for edge CPU deployment via ONNX Runtime static INT8, OpenVINO INT8, and structured channel pruning.
+![YOLO11s detects cones and barriers in a ROADWork frame](assets/demo/sample_road_yolo11s.jpg)
+
+This ROADWork demo uses assumed intrinsics (f = 763 px at the reference resolution). Its distance estimates are illustrative.
+
+![ROADWork cone tracking keyframes](results/extra_credit/tracking/tracking_keyframes.png)
+
+[Watch the ROADWork tracking clip](results/extra_credit/tracking/cone_tracking.mp4).
+
+## Design decisions
+
+- **YOLO11** supports a single-stage detector with checkpoint sizes suited to two deployment targets. YOLO11s is the accuracy-oriented default and YOLO11n is the faster CPU/edge option.
+- **Pinhole height estimation** gives a geometric distance from a monocular image and a class height. The ground-plane estimate provides a second cue for objects in contact with the road.
+- **INT8 per target** uses separate calibration and evaluation for OpenVINO on CPU and TensorRT on GPU. Check validation accuracy alongside throughput before selecting a deployment format.
 
 ---
 
@@ -104,12 +118,12 @@ On the `test` split (`conf >= 0.25`, `IoU >= 0.50`), there were `176` false posi
 
 ### YOLO11s upgrade
 
-| Model | Val mAP50 / mAP50–95 | Test mAP50 / mAP50–95 | OpenVINO INT8 CPU FPS (Core i7-10750H) | TensorRT INT8 GPU FPS |
-| --- | ---: | ---: | ---: | ---: |
-| YOLO11n | 0.6022 / 0.3904 | 0.6328 / 0.4216 | 43.83 | 614.85 (NVIDIA Tesla T4) |
-| YOLO11s | 0.6927 / 0.5131 | 0.7314 / 0.5347 | 20.07 | 1110.10 (NVIDIA L4) |
+| Model | Val mAP50 / mAP50–95 | Test mAP50 / mAP50–95 | Test cone AP50 | Test barrier AP50 | Test stop-sign AP50 | OpenVINO INT8 FPS (i7-10750H) | TRT FP16 FPS (Tesla T4) | TRT INT8 FPS (Tesla T4) | TRT INT8 FPS (NVIDIA L4) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| YOLO11n | 0.6022 / 0.3904 | 0.6328 / 0.4216 | 0.6335 | 0.3418 | 0.9232 | 43.83 | 530.59 | 614.85 | — |
+| YOLO11s | 0.6927 / 0.5131 | 0.7314 / 0.5347 | UNAVAILABLE | UNAVAILABLE | UNAVAILABLE | 20.07 | Pending | Pending | 1110.10 |
 
-Accuracy columns report PyTorch checkpoint metrics. The INT8 measurements used batch 1 at 640 × 640 with 50 warm-up passes and 300 timed passes. The GPU measurements used different hardware.
+Accuracy columns report PyTorch checkpoint metrics. The INT8 measurements used batch 1 at 640 × 640 with 50 warm-up passes and 300 timed passes. Compare FPS within each GPU column. Cross-GPU FPS is not comparable. YOLO11s retained only aggregate scores from its one test run, so its per-class scores are unavailable. Barrier AP50 is the lowest for YOLO11n because interlocking segments are easily merged or split, and distant barriers are often missed.
 
 YOLO11s cleared the 0.410 validation mAP50–95 threshold and ran one test evaluation. After INT8 calibration, validation mAP50 / mAP50–95 was 0.6828 / 0.4975 with TensorRT and 0.6160 / 0.4011 with OpenVINO. [Colab run summary](https://drive.google.com/file/d/1ejlfPMSu4zh-5F7DE5W9AXThbxOJmFYl/view)
 
@@ -140,7 +154,22 @@ BDD100K does not publish camera intrinsics; frames are `1280x720` crowdsourced N
 
 > **Ground-Truth Depth Note**: **No ground-truth metric depth** exists in BDD100K, ROADWork, or COCO. The projection equations were checked on synthetic boxes (`24/24` tests in [`tests/test_distance.py`](tests/test_distance.py): `< 0.5%` pinhole error, `< 0.5%` ground-plane error and `< 2%` fused error in the projection tests). The perturbation table shows sensitivity under the listed assumptions.
 
-### Validate with six measured phone photos
+## Distance accuracy
+
+No phone-check photos were available. The table perturbs one input at a time in the pinhole model `Z = fH/h`, where `h` is the bounding-box height. Percentage errors apply at any nominal distance under these assumptions.
+
+| Input error | Relative distance error | Error at 2 m | Error at 4 m | Error at 6 m |
+| --- | ---: | ---: | ---: | ---: |
+| Box height −10% | +11.11% | +0.22 m | +0.44 m | +0.67 m |
+| Box height −5% | +5.26% | +0.11 m | +0.21 m | +0.32 m |
+| Box height +5% | -4.76% | -0.10 m | -0.19 m | -0.29 m |
+| Box height +10% | -9.09% | -0.18 m | -0.36 m | -0.55 m |
+| Focal length −10% | -10.00% | -0.20 m | -0.40 m | -0.60 m |
+| Focal length +10% | +10.00% | +0.20 m | +0.40 m | +0.60 m |
+
+Loose boxes bias pinhole distances low and tight or clipped boxes bias them high. Pitch errors shift the projected ground intersection, especially near the horizon. The assumed focal length (763 px at the reference resolution) scales pinhole distances directly; actual camera calibration is required for measured accuracy.
+
+### Phone-photo validation protocol
 
 1. Mount the phone on level ground. Keep the same lens, zoom, orientation and resolution used for calibration. Fill in the camera matrix, the lens height in meters and the downward pitch in radians in a copy of [`configs/camera_phone_template.yaml`](configs/camera_phone_template.yaml).
 2. Use a cone and a barrier of the dimensions in `configs/distance.yaml`, or update that geometry file with your objects' measured dimensions. Put one target at a time straight ahead on flat ground. Measure the horizontal distance from the point below the lens to the target base and capture each target at 2, 4 and 6 m.
@@ -243,7 +272,7 @@ Optimization panels use COCO train2017 frame `000000005669.jpg`. Reproduce with 
 
 ## 8. Reproduction Commands
 
-The default inference input is the real ROADWork image restored from the baseline. The command wrote an annotated JPEG and the predictions below. The illustrative estimates use the assumed BDD100K focal length (f = 763 px at the reference resolution).
+The demo uses the ROADWork frame shown above. These archived YOLO11n estimates use the assumed BDD100K focal length (f = 763 px at the reference resolution).
 
 | Detection | Estimated distance |
 | --- | ---: |
@@ -258,7 +287,8 @@ make setup      # Install dependencies from requirements.txt
 make data       # Audit BDD100K, download ROADWork + COCO + BDD100K hard negatives, split & verify
 make train      # Two-stage + balanced continuation YOLO11n training
 make eval       # Single-use test evaluation & failure-case analysis
-make infer      # Run detector + distance estimation on assets/sample_road.jpg -> results/infer/
+make infer      # Run YOLO11s with the downloaded checkpoint -> results/infer/
+make infer MODEL=yolo11n  # Run the bundled CPU/edge checkpoint
 make benchmark  # Export ONNX/OpenVINO INT8, prune + fine-tune, run 300-run benchmarks & plots
 make extra      # Run BEV homography, cone tracking, and epipolar figure generation
 make test       # Run the pytest suite
