@@ -6,6 +6,8 @@ Manual validation: Capture six calibrated cone/barrier photos at 2/4/6 m, then r
 
 # Project Status
 
+YOLO11s upgrade attempt: Drive authorization succeeded and the unattended script was launched on a Colab NVIDIA L4. The runtime ended before a summary or checkpoint appeared in Drive. At the 80-minute deadline the Drive output folder contained only the start marker. The account balance changed from 186.62 to 185.75 compute units, and Colab confirmed zero active runtimes. Runtime duration, validation and test mAP, and FPS are UNAVAILABLE. The candidate was not promoted and v1.0-submission remains the submission tag.
+
 Final polish: added a results summary and same-device FP32 throughput comparisons. The saved measurements are unchanged.
 
 Submission gate: Ruff and 38 pytest tests passed. A fresh clone of origin/main ran make infer and generated an annotated ROADWork image plus inference JSON with three detections matching the README. The release tag is v1.0-submission.
