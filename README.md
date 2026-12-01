@@ -121,11 +121,13 @@ On the `test` split (`conf >= 0.25`, `IoU >= 0.50`), there were `176` false posi
 | Model | Val mAP50 / mAP50–95 | Test mAP50 / mAP50–95 | Test cone AP50 | Test barrier AP50 | Test stop-sign AP50 | OpenVINO INT8 FPS (i7-10750H) | TRT FP16 FPS (Tesla T4) | TRT INT8 FPS (Tesla T4) | TRT INT8 FPS (NVIDIA L4) |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | YOLO11n | 0.6022 / 0.3904 | 0.6328 / 0.4216 | 0.6335 | 0.3418 | 0.9232 | 43.83 | 530.59 | 614.85 | — |
-| YOLO11s | 0.6927 / 0.5131 | 0.7314 / 0.5347 | UNAVAILABLE | UNAVAILABLE | UNAVAILABLE | 20.07 | Pending | Pending | 1110.10 |
+| YOLO11s | 0.6927 / 0.5131 | 0.7314 / 0.5347 | UNAVAILABLE | UNAVAILABLE | UNAVAILABLE | 20.07 | 320.32 | 482.80 | 1110.10 |
 
 Accuracy columns report PyTorch checkpoint metrics. The INT8 measurements used batch 1 at 640 × 640 with 50 warm-up passes and 300 timed passes. Compare FPS within each GPU column. Cross-GPU FPS is not comparable. YOLO11s retained only aggregate scores from its one test run, so its per-class scores are unavailable. Barrier AP50 is lowest for YOLO11n because the detector merges or splits interlocking segments and often misses slender rails and distant barriers under about 15 px at 640 px input.
 
-YOLO11s cleared the 0.410 validation mAP50–95 threshold and ran one test evaluation. After INT8 calibration, validation mAP50 / mAP50–95 was 0.6828 / 0.4975 with TensorRT and 0.6160 / 0.4011 with OpenVINO. [Colab run summary](https://drive.google.com/file/d/1ejlfPMSu4zh-5F7DE5W9AXThbxOJmFYl/view)
+YOLO11s cleared the 0.410 validation mAP50–95 threshold and ran one test evaluation. After INT8 calibration, validation mAP50 / mAP50–95 was 0.6828 / 0.4975 with TensorRT and 0.6160 / 0.4011 with OpenVINO. [Colab run summary](https://drive.google.com/file/d/1ejlfPMSu4zh-5F7DE5W9AXThbxOJmFYl/view) · [Tesla T4 benchmark](results/benchmark/yolo11s_t4.json)
+
+On the T4, TensorRT INT8 validation mAP50 / mAP50–95 was 0.6841 / 0.4959 after calibration. Tesla T4, driver 580.82.07, driver CUDA 13.0, PyTorch CUDA 13.0.
 
 Set `YOLO11S_WEIGHTS` to use a checkpoint from a different local path. The [YOLO11s checkpoint](https://drive.google.com/file/d/1se6Ns0IblSpq_tBOYmeP0ZT5XuH0uHMl/view) has SHA-256 `4bde1c1645381138e41b58cb17a955f12f02dcec2e81cf8ce4d3754605db0303`.
 

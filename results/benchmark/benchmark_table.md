@@ -26,3 +26,14 @@ GPU measurements used **NVIDIA Tesla T4** in Google Colab with driver `580.82.07
 | OpenVINO INT8 | 0.5646 | 0.3456 | 43.83 | — |
 
 TensorRT INT8 on the T4 ran at **6.71×** PyTorch FP32 throughput with **-1.60 mAP50–95 points**. OpenVINO INT8 on the CPU ran at **4.45×** PyTorch FP32 throughput with **-4.48 mAP50–95 points**.
+
+## YOLO11s TensorRT on Tesla T4
+
+Tesla T4, driver 580.82.07, driver CUDA 13.0, PyTorch CUDA 13.0. Batch 1, 640 × 640, 50 warm-up and 300 timed GPU forward passes. INT8 calibration uses 300 validation frames.
+
+| Backend | FPS | Mean / p95 (ms) | Val mAP50 / mAP50–95 |
+| --- | ---: | ---: | ---: |
+| TensorRT FP16 | 320.32 | 3.122 / 3.223 | — |
+| TensorRT INT8 | 482.80 | 2.071 / 2.109 | 0.6841 / 0.4959 |
+
+See [GPU benchmark JSON](yolo11s_t4.json) for the run record. Compare FPS within each GPU model.

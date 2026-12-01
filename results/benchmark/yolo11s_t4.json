@@ -1,0 +1,34 @@
+{
+  "model": "YOLO11s",
+  "rows": [
+    {
+      "backend": "TensorRT FP16",
+      "mean_ms": 3.121926103340987,
+      "p95_ms": 3.2227767501581184,
+      "fps": 320.31507694235023,
+      "status": "complete"
+    },
+    {
+      "backend": "TensorRT INT8",
+      "mean_ms": 2.0712511366650688,
+      "p95_ms": 2.1090885498324496,
+      "fps": 482.79997644810214,
+      "map50": 0.684130043460358,
+      "map50_95": 0.49589243181354997,
+      "status": "complete"
+    }
+  ],
+  "status": "complete",
+  "gpu": "Tesla T4",
+  "driver": "580.82.07",
+  "driver_cuda": "13.0",
+  "torch_cuda": "13.0",
+  "batch": 1,
+  "imgsz": 640,
+  "warmup": 50,
+  "timed_runs": 300,
+  "int8_calibration_images": 300,
+  "runtime_minutes": 14.55582019885381,
+  "compute_units_spent": 0.45,
+  "runtime_unassigned": true
+}
