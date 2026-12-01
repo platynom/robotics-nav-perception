@@ -168,6 +168,8 @@ Protocol: **`640x640`**, **`batch=1`**, **`50` warm-up runs**, **`300` timed run
 
 GPU measurements used **NVIDIA Tesla T4** in Google Colab with driver `580.82.07`, driver-reported CUDA `13.0`, and PyTorch CUDA `13.0`. TensorRT INT8 validation mAP50/mAP50–95 was 0.5907/0.3744 after calibration on 300 validation images. [Colab notebook](notebooks/gpu_benchmark_colab.ipynb) · [GPU benchmark JSON](results/benchmark/gpu_benchmark.json)
 
+At batch 1, kernel launch and synchronization overhead can outweigh Tensor Core gains for this small model, which may explain the lower PyTorch FP16 throughput on the T4, and CPU NMS was outside the timed forward pass. [PyTorch profiling guide](https://docs.pytorch.org/docs/stable/user_guide/torch_compiler/torch.compiler_profiling_torch_compile.html#launch-overhead)
+
 - **Takeaway**: On CPU edge hardware, **OpenVINO FP32** delivers a lossless **3.0× speedup (`29.5 FPS`)**, while **OpenVINO INT8** reaches **`43.8 FPS` (`22.8 ms`, `3.26 MB`)** at the cost of a `-4.48` mAP50-95 drop (flagged above the 2-mAP threshold). **ONNX static INT8** reduces the model to `4.01 MB` with a `1.25` point mAP50–95 drop. It runs at `12.9 FPS` compared with `16.5 FPS` for ONNX FP32. The likely contributors are quantize/dequantize overhead at precision boundaries and the i7-10750H's AVX2 instruction set without VNNI. The benchmark measured aggregate latency. [ONNX Runtime quantization notes](https://onnxruntime.ai/docs/performance/model-optimizations/quantization.html#why-am-i-not-seeing-performance-improvements) · [Intel CPU specifications](https://www.intel.com/content/www/us/en/products/sku/201837/intel-core-i710750h-processor-12m-cache-up-to-5-00-ghz/specifications.html)
 
 | Latency & FPS | Accuracy vs. Speed Pareto |

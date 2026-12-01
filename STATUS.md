@@ -6,6 +6,8 @@ Manual validation: Capture six calibrated cone/barrier photos at 2/4/6 m, then r
 
 # Project Status
 
+FP16 audit: the recorded notebook casts the model parameters and input to FP16 and times the CUDA forward pass without NMS. The original report lacks dtype telemetry. The notebook now checks and logs both dtypes and includes them in future JSON reports. The original timings were retained.
+
 GPU benchmark: Colab allocated the NVIDIA Tesla T4 on the first CLI request. PyTorch FP32 91.67 FPS, PyTorch FP16 73.66 FPS, ONNX Runtime CUDA FP32 228.89 FPS, TensorRT FP16 530.59 FPS, TensorRT INT8 614.85 FPS.
 TensorRT INT8 validation mAP50/mAP50–95 was 0.5907/0.3744 after calibration on 300 validation images.
 Drive mount required separate consent. The checkpoint was fetched through the authenticated Drive connection, verified against the baseline SHA-256 and transferred with the validation-only archive through Colab CLI. The run used validation data only.
