@@ -172,6 +172,16 @@ At batch 1, kernel launch and synchronization overhead can outweigh Tensor Core 
 
 - **Takeaway**: On CPU edge hardware, **OpenVINO FP32** delivers a lossless **3.0× speedup (`29.5 FPS`)**, while **OpenVINO INT8** reaches **`43.8 FPS` (`22.8 ms`, `3.26 MB`)** at the cost of a `-4.48` mAP50-95 drop (flagged above the 2-mAP threshold). **ONNX static INT8** reduces the model to `4.01 MB` with a `1.25` point mAP50–95 drop. It runs at `12.9 FPS` compared with `16.5 FPS` for ONNX FP32. The likely contributors are quantize/dequantize overhead at precision boundaries and the i7-10750H's AVX2 instruction set without VNNI. The benchmark measured aggregate latency. [ONNX Runtime quantization notes](https://onnxruntime.ai/docs/performance/model-optimizations/quantization.html#why-am-i-not-seeing-performance-improvements) · [Intel CPU specifications](https://www.intel.com/content/www/us/en/products/sku/201837/intel-core-i710750h-processor-12m-cache-up-to-5-00-ghz/specifications.html)
 
+### YOLO11n validation accuracy versus speed
+
+| Backend | Val mAP50 | Val mAP50–95 | Intel i7-10750H FPS | NVIDIA Tesla T4 FPS |
+| --- | ---: | ---: | ---: | ---: |
+| PyTorch FP32 | 0.602 | 0.390 | 9.84 | 91.67 |
+| TensorRT INT8 | 0.5907 | 0.3744 | — | 614.85 |
+| OpenVINO INT8 | 0.5646 | 0.3456 | 43.83 | — |
+
+Compared with PyTorch FP32 on the same hardware, the INT8 configurations cost **0.003 mAP50–95 percentage points per FPS gained** for TensorRT on the T4 and **0.132 points per FPS gained** for OpenVINO on the CPU, reflecting both the backend and precision changes.
+
 | Latency & FPS | Accuracy vs. Speed Pareto |
 | :---: | :---: |
 | ![Throughput comparison](results/benchmark/latency_fps_comparison.png) | ![Pareto plot](results/benchmark/pareto_map_vs_fps.png) |

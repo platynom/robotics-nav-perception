@@ -16,3 +16,13 @@ Protocol: `imgsz=640`, `batch=1`, `50` warm-up runs, `300` timed runs.
 | YOLO11n TensorRT INT8 | OK | — | 0.3744 | 0.5907 | -0.0160 | — | — | 614.85 | OK | Calibrated on 300 validation images, scored on all 305 |
 
 GPU measurements used **NVIDIA Tesla T4** in Google Colab with driver `580.82.07`, driver-reported CUDA `13.0`, and PyTorch CUDA `13.0`. TensorRT INT8 validation mAP50/mAP50–95 was 0.5907/0.3744 after calibration on 300 validation images. [GPU benchmark JSON](gpu_benchmark.json)
+
+### YOLO11n validation accuracy versus speed
+
+| Backend | Val mAP50 | Val mAP50–95 | Intel i7-10750H FPS | NVIDIA Tesla T4 FPS |
+| --- | ---: | ---: | ---: | ---: |
+| PyTorch FP32 | 0.602 | 0.390 | 9.84 | 91.67 |
+| TensorRT INT8 | 0.5907 | 0.3744 | — | 614.85 |
+| OpenVINO INT8 | 0.5646 | 0.3456 | 43.83 | — |
+
+Compared with PyTorch FP32 on the same hardware, the INT8 configurations cost **0.003 mAP50–95 percentage points per FPS gained** for TensorRT on the T4 and **0.132 points per FPS gained** for OpenVINO on the CPU, reflecting both the backend and precision changes.
